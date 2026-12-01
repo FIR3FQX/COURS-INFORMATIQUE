@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorateur du Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, clair, encourageant, pour enfants de primaire
+   IDEA: un vrai navigateur en carton-jouet, où tout est pour de faux
+   PICTURE: la fenêtre du navigateur elle-même, grande, au centre de chaque mission
+   COLOUR and TYPE: ciel bleu franc, jaune soleil, vert réussite ; Baloo 2 + Nunito
+   LAYOUT: menu de cartes-niveaux, puis mission + navigateur + réponses en une colonne */
+:root{color-scheme:light dark;
+--bg:light-dark(#3d8ef0,#0f2747);--paper:light-dark(#ffffff,#16263b);--ink:light-dark(#152238,#e8eef7);
+--muted:light-dark(#566479,#a9b6c8);--sun:#ffc93c;--green:#1fa45a;--red:#e2474c;--blue:#2368d8;
+--chrome:light-dark(#dfe5ec,#26364c);--chrome2:light-dark(#f4f6f9,#1d2c41);--line:light-dark(#c3ccd7,#3a4b63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.baloo{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.top{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{margin:0;opacity:.92}
+.top>div:nth-child(2){flex:1 1 320px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn.sun{background:var(--sun);color:#152238}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.btn.green{background:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px;margin-top:22px}
+.lvl{background:var(--paper);border:0;border-radius:20px;padding:18px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .15s}
+.lvl:hover{transform:translateY(-3px)}
+.lvl .num{display:inline-grid;place-items:center;background:var(--sun);color:#152238;border-radius:50%;width:40px;height:40px;font:800 20px "Baloo 2",sans-serif}
+.lvl{display:flex;flex-direction:column;justify-content:flex-start;position:relative}
+.lvl .ico{position:absolute;top:16px;right:16px;font-size:34px}
+.lvl h3{font-size:22px;margin:10px 0 4px}
+.lvl p{margin:0;color:var(--muted);font-size:15px}
+.stars{color:#f2ad00;font-size:24px;letter-spacing:3px;margin-top:8px}
+.stars .off{color:var(--line)}
+.foot{color:#fff;margin-top:24px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.panel{background:var(--paper);border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.15);margin-top:16px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar h2{font-size:26px;color:#fff;flex:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.done{background:var(--sun)}.dots i.now{background:#fff}
+.mission{display:flex;gap:14px;align-items:flex-start}
+.owl{font-size:46px;line-height:1}
+.mission .txt{flex:1;font-size:19px}
+.mission b{color:var(--blue)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:14px;display:none;font-size:18px}
+.feedback.ok{display:block;background:light-dark(#dcf5e6,#173a28);border:3px solid var(--green)}
+.feedback.ko{display:block;background:light-dark(#fde3e3,#43191b);border:3px solid var(--red)}
+.feedback .btn{margin-top:10px}
+.choices{margin-top:14px}
+.choices .q{font-weight:700;margin-bottom:8px;font-size:19px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{background:var(--chrome2);border:3px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px;font-weight:700}
+.opt:hover{border-color:var(--blue)}
+.opt.right{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{opacity:.45;text-decoration:line-through}
+/* navigateur */
+.browser{margin-top:16px;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:var(--chrome);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.tabbar{display:flex;align-items:flex-end;gap:4px;padding:8px 8px 0;flex-wrap:wrap}
+.tab{display:flex;align-items:center;gap:6px;background:light-dark(#c8d1dc,#34465e);border-radius:12px 12px 0 0;padding:6px 6px 6px 12px;font-size:15px;max-width:210px;border:0;cursor:pointer}
+.tab.on{background:var(--chrome2)}
+.tab .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .x{border:0;background:transparent;width:28px;height:28px;border-radius:50%;font-size:16px;flex:none}
+.tab .x:hover{background:rgba(0,0,0,.12)}
+.newtab{border:0;background:transparent;width:38px;height:38px;border-radius:50%;font-size:26px;line-height:1}
+.newtab:hover{background:rgba(0,0,0,.1)}
+.toolbar{display:flex;align-items:center;gap:4px;padding:8px;background:var(--chrome2)}
+.tb{border:0;background:transparent;width:44px;height:44px;border-radius:50%;font-size:22px;flex:none}
+.tb:hover:not(:disabled){background:rgba(0,0,0,.1)}
+.tb:disabled{opacity:.3;cursor:default}
+.addr{flex:1;display:flex;align-items:center;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:0 6px 0 14px}
+.addr:focus-within{border-color:var(--blue)}
+.addr input{flex:1;border:0;outline:0;background:transparent;font:16px/1 Nunito,sans-serif;padding:11px 4px;color:var(--ink)}
+.addr .go{border:0;background:var(--blue);color:#fff;border-radius:16px;padding:5px 12px;font-size:14px;font-weight:700}
+.page{background:#fff;color:#1b2533;min-height:330px;max-height:500px;overflow:auto;position:relative;padding:18px 22px}
+.page.flash{animation:fl .5s}
+@keyframes fl{from{opacity:.1}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.page.flash{animation:none}.lvl{transition:none}}
+.page a{color:#1557c9;text-decoration:underline;cursor:pointer}
+.page h2{font-size:28px;margin:6px 0 10px;color:#1b2533}
+.page p{max-width:65ch}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.tiles a{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:14px;background:#eef3fb;font-weight:700;text-decoration:none!important}
+.kbar{display:flex;gap:12px;align-items:baseline;background:#2e9b5f;margin:-18px -22px 12px;padding:12px 22px;color:#fff;flex-wrap:wrap}
+.kbar a{color:#fff!important;font:800 24px "Baloo 2",sans-serif;text-decoration:none!important}
+.crumbs{font-size:15px;color:#5c6878}
+.list{line-height:2.1;font-size:19px}
+.fact{background:#fff6d6;border-radius:12px;padding:10px 14px}
+.tlogo{font:800 48px "Baloo 2",sans-serif;color:#2368d8;text-align:center;margin-top:20px}
+.tlogo span{color:#f0a500}
+.sform{display:flex;gap:8px;max-width:560px;margin:14px auto}
+.sform input{flex:1;font:17px Nunito,sans-serif;padding:11px 18px;border-radius:26px;border:2px solid #c3ccd7;color:#1b2533;background:#fff}
+.sform button{border:0;background:#2368d8;color:#fff;border-radius:26px;padding:0 20px;font-weight:700;min-height:46px}
+.small{font-size:14px;color:#6b7686}
+.res{margin:16px 0;max-width:620px}
+.res a{font-size:20px;font-weight:700}
+.res .u{color:#1e7d3f;font-size:14px}
+.res .ad{display:inline-block;background:#1b2533;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.meteo{background:linear-gradient(#7cc4ff,#d5ecff);margin:-18px -22px;padding:18px 22px;min-height:330px}
+.meteo table{border-collapse:collapse;font-size:20px;background:#fff;border-radius:14px;overflow:hidden}
+.meteo td{padding:10px 18px;border-bottom:1px solid #e4e9ef;white-space:nowrap}
+.shop{background:repeating-linear-gradient(45deg,#ffec3d,#ffec3d 20px,#ff5cb1 20px,#ff5cb1 40px);margin:-18px -22px;padding:18px;min-height:330px}
+.shop .box{background:#fff;border-radius:14px;padding:16px;max-width:520px}
+.game{background:#2b1f52;color:#fff;margin:-18px -22px;padding:18px 22px;min-height:360px}
+.game h2{color:#fff}
+.flashy{display:block;background:#ff2f6d;color:#fff!important;font:800 22px "Baloo 2",sans-serif;text-align:center;border-radius:12px;padding:14px;margin:10px 0;text-decoration:none!important}
+.flashy.g{background:#19c26b}
+.play{background:#ffc93c;color:#2b1f52;border:0;border-radius:10px;padding:8px 16px;font-weight:800}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+.pop{background:#fff;color:#1b2533;border-radius:18px;padding:26px 20px 20px;max-width:380px;text-align:center;position:relative;border:5px solid #ffc93c}
+.pop .close{position:absolute;top:4px;right:6px;border:0;background:transparent;font-size:18px;color:#8a94a0;width:34px;height:34px}
+.pop .win{background:#19c26b;color:#fff;border:0;border-radius:12px;padding:14px 18px;font:800 20px "Baloo 2",sans-serif;margin-top:10px}
+.form404{text-align:center;padding-top:30px}
+.real{margin-top:16px}
+.openreal{display:inline-block;text-decoration:none;font-size:20px;padding:14px 22px}
+.real .q{font-weight:700;font-size:21px;margin:14px 0 8px}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.ans input{flex:1 1 240px;font:18px Nunito,sans-serif;padding:11px 16px;border-radius:14px;border:3px solid var(--line);background:var(--paper);color:var(--ink)}
+.ans input:focus{border-color:var(--blue);outline:0}
+.hint{margin-top:10px;font-size:17px}
+.sort{text-align:center}
+.welcome h2{font-size:30px}
+.welcome .ans{margin-top:12px;max-width:560px}
+.enc{margin-top:6px;font-size:17px}
+.streak{margin-top:8px;font-weight:700;color:light-dark(#a35a00,#ffc93c)}
+.card{display:inline-block;background:var(--chrome2);border:3px dashed var(--line);border-radius:18px;padding:22px 30px;font:800 26px "Baloo 2",sans-serif;margin:10px 0 16px}
+.sort .opts{justify-content:center}
+.end{text-align:center;padding:24px 10px}
+.end .big{font-size:64px;color:#f2ad00;letter-spacing:6px}
+.end h2{font-size:34px}
+.end .opts{justify-content:center;margin-top:18px}
+@media(max-width:600px){.toolbar{flex-wrap:wrap}.addr{flex-basis:100%;order:5}.page{padding:14px}.kbar,.meteo,.shop,.game{margin:-14px -14px 12px}.mission .txt{font-size:17px}.owl{font-size:36px}.meteo td{padding:8px 8px;font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const KEY='explorateurWeb_v2';
+const HOME='trouvetou.be';
+let DB={players:{},last:''};
+try{DB=JSON.parse(localStorage.getItem(KEY))||DB;if(!DB.players)DB.players={}}catch(e){}
+let me='',prog={};
+function save(){if(me)DB.players[me]=prog;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const NM=()=>esc(me);
+const OKS=['Bravo, {n} !','Super, {n} !','Génial, {n} !','Bien joué, {n} !','Excellent, {n} !','Trop fort, {n} !','Yes, {n} !','Parfait, {n} !'];
+const KOS=['Pas grave, {n}, tu vas y arriver !','On apprend en se trompant, {n} !','Courage, {n}, essaie encore !','Presque, {n} ! Relis bien la mission.','Ne lâche rien, {n} !'];
+const STREAK=['🔥 3 missions d\'affilée sans erreur, {n} ! Continue comme ça !','🚀 {n} est lancé·e : 3 sans faute !','🌟 Tu es en pleine forme, {n} !'];
+const fill=t=>t.replace('{n}','<b>'+NM()+'</b>');
+let streak=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const noacc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* ---------- Faux sites ---------- */
+const kidi=(title,crumbs,body)=>`<div class="kbar"><a data-go="kidipedia.be">📚 Kidipedia</a><span>l'encyclopédie des enfants</span></div><div class="crumbs">${crumbs}</div><h2>${title}</h2>${body}`;
+const A=(u,t)=>`<a data-go="${u}">${t}</a>`;
+const cA=A('kidipedia.be','Accueil');
+const cAn=cA+' › '+A('kidipedia.be/animaux','Animaux');
+const cP=cA+' › '+A('kidipedia.be/planetes','Planètes');
+const cC=cA+' › '+A('kidipedia.be/corps','Corps humain');
+const cM=cA+' › '+A('kidipedia.be/monuments','Monuments');
+const P={
+'kidipedia.be':{t:'Kidipedia',i:'📚',h:()=>kidi('Bienvenue !',' ','<p>Choisis un thème :</p><div class="tiles">'+A('kidipedia.be/animaux','🐾 Animaux')+A('kidipedia.be/planetes','🪐 Planètes')+A('kidipedia.be/corps','🫀 Corps humain')+A('kidipedia.be/monuments','🏛️ Monuments')+'</div>')},
+'kidipedia.be/animaux':{t:'Animaux – Kidipedia',i:'📚',h:()=>kidi('Les animaux',cA,'<div class="list">'+[['abeille','Abeille'],['araignee','Araignée'],['herisson','Hérisson'],['oursin','Oursin'],['pieuvre','Pieuvre'],['sanglier','Sanglier']].map(a=>'• '+A('kidipedia.be/animaux/'+a[0],a[1])).join('<br>')+'</div>')},
+'kidipedia.be/animaux/abeille':{t:'Abeille – Kidipedia',i:'📚',h:()=>kidi('🐝 L\'abeille',cAn,'<p>L\'abeille est un insecte : elle a 6 pattes et 4 ailes. Elle butine les fleurs et fabrique le miel.</p><p>Elle vit dans une ruche avec des milliers d\'autres abeilles.</p>')},
+'kidipedia.be/animaux/araignee':{t:'Araignée – Kidipedia',i:'📚',h:()=>kidi('🕷️ L\'araignée',cAn,'<p class="fact">L\'araignée a <b>8 pattes</b>.</p><p>Ce n\'est donc pas un insecte : les insectes ont 6 pattes. Elle tisse une toile pour attraper des mouches. Beaucoup d\'araignées ont 8 yeux !</p>')},
+'kidipedia.be/animaux/herisson':{t:'Hérisson – Kidipedia',i:'📚',h:()=>kidi('🦔 Le hérisson',cAn,'<p>Le hérisson est un petit mammifère couvert d\'environ 6 000 piquants. Quand il a peur, il se roule en boule.</p><p class="fact">Il mange surtout des <b>insectes, des vers de terre, des limaces et des escargots</b>.</p><p>Il chasse la nuit. En hiver, il hiberne : il dort jusqu\'au printemps.</p>')},
+'kidipedia.be/animaux/oursin':{t:'Oursin – Kidipedia',i:'📚',h:()=>kidi('L\'oursin',cAn,'<p>L\'oursin vit au fond de la mer. Il est couvert de piquants. On l\'appelle parfois « hérisson de mer », mais ce n\'est pas du tout un hérisson !</p>')},
+'kidipedia.be/animaux/pieuvre':{t:'Pieuvre – Kidipedia',i:'📚',h:()=>kidi('🐙 La pieuvre',cAn,'<p>La pieuvre (on dit aussi le poulpe) vit dans la mer. Elle a 8 bras couverts de ventouses.</p><p class="fact">Elle a <b>3 cœurs</b> et son sang est bleu !</p><p>Elle peut changer de couleur pour se cacher.</p>')},
+'kidipedia.be/animaux/sanglier':{t:'Sanglier – Kidipedia',i:'📚',h:()=>kidi('🐗 Le sanglier',cAn,'<p class="fact">Le sanglier vit dans la <b>forêt</b>.</p><p>Il mange des glands, des racines, des champignons et des vers. Il vit en groupe : une compagnie. Ses petits s\'appellent les marcassins. Ils ont des rayures sur le dos.</p>')},
+'kidipedia.be/planetes':{t:'Planètes – Kidipedia',i:'📚',h:()=>kidi('Les planètes',cA,'<p>8 planètes tournent autour du Soleil. En voici trois :</p><div class="list">• '+A('kidipedia.be/planetes/terre','La Terre')+'<br>• '+A('kidipedia.be/planetes/mars','Mars')+'<br>• '+A('kidipedia.be/planetes/jupiter','Jupiter')+'</div>')},
+'kidipedia.be/planetes/terre':{t:'Terre – Kidipedia',i:'📚',h:()=>kidi('🌍 La Terre',cP,'<p>La Terre est notre planète. Elle est couverte d\'eau en grande partie. Elle a une seule lune : la Lune. Elle fait le tour du Soleil en un an.</p>')},
+'kidipedia.be/planetes/mars':{t:'Mars – Kidipedia',i:'📚',h:()=>kidi('🔴 Mars',cP,'<p>Mars est appelée la planète rouge : son sol est couvert d\'une poussière couleur rouille.</p><p class="fact">Mars a <b>2 petites lunes</b> : Phobos et Déimos.</p><p>Des robots explorent Mars.</p>')},
+'kidipedia.be/planetes/jupiter':{t:'Jupiter – Kidipedia',i:'📚',h:()=>kidi('🪐 Jupiter',cP,'<p class="fact">Jupiter est <b>la plus grande planète</b> autour du Soleil.</p><p>On pourrait mettre plus de 1 000 Terres dedans ! Elle est faite surtout de gaz et possède une énorme tempête : la Grande Tache rouge.</p>')},
+'kidipedia.be/corps':{t:'Corps humain – Kidipedia',i:'📚',h:()=>kidi('Le corps humain',cA,'<div class="list">• '+A('kidipedia.be/corps/coeur','Le cœur')+'<br>• '+A('kidipedia.be/corps/squelette','Le squelette')+'</div>')},
+'kidipedia.be/corps/coeur':{t:'Cœur – Kidipedia',i:'📚',h:()=>kidi('🫀 Le cœur',cC,'<p class="fact">Ton cœur est un muscle à peu près de <b>la taille de ton poing</b>.</p><p>Il envoie le sang dans tout ton corps. Il bat environ 100 000 fois par jour !</p>')},
+'kidipedia.be/corps/squelette':{t:'Squelette – Kidipedia',i:'📚',h:()=>kidi('🦴 Le squelette',cC,'<p class="fact">Le squelette d\'un adulte compte <b>206 os</b>.</p><p>Un bébé en a plus, mais certains se soudent en grandissant. Le plus petit os se trouve dans l\'oreille.</p>')},
+'kidipedia.be/monuments':{t:'Monuments – Kidipedia',i:'📚',h:()=>kidi('Les monuments',cA,'<div class="list">• '+A('kidipedia.be/monuments/atomium','L\'Atomium')+'<br>• '+A('kidipedia.be/monuments/tour-eiffel','La tour Eiffel')+'</div>')},
+'kidipedia.be/monuments/atomium':{t:'Atomium – Kidipedia',i:'📚',h:()=>kidi('L\'Atomium',cM,'<p>L\'Atomium se trouve à Bruxelles. Il a été construit pour l\'Exposition universelle de 1958. Il mesure 102 mètres. Il représente un minuscule morceau de fer, agrandi des milliards de fois.</p>')},
+'kidipedia.be/monuments/tour-eiffel':{t:'Tour Eiffel – Kidipedia',i:'📚',h:()=>kidi('La tour Eiffel',cM,'<p>La tour Eiffel se trouve à Paris, en France. Elle a été construite en 1889.</p><p class="fact">Elle mesure environ <b>330 mètres</b>.</p>')},
+'meteo-kids.be':{t:'Météo Kids',i:'⛅',h:()=>'<div class="meteo"><h2>⛅ Météo Kids</h2><p>Le temps aujourd\'hui en Belgique :</p><table>'+[['Bruxelles','☀️ Soleil','12 °C'],['Liège','🌧️ Pluie','9 °C'],['Namur','⛅ Nuageux','10 °C'],['Bruges','💨 Vent','11 °C'],['Arlon','❄️ Neige','1 °C']].map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table><p class="small">Météo imaginaire, pour l\'exercice.</p></div>'},
+'trouvetou.be':{t:'Trouvetou',i:'🔍',h:()=>'<div class="tlogo">Trouve<span>tou</span></div>'+sform('')+'<p class="small" style="text-align:center">Astuce : tape seulement les mots importants.</p>'},
+'cuisine-facile.be/gateau-herisson':{t:'Gâteau hérisson',i:'🍰',h:()=>'<h2>🍰 Gâteau hérisson au chocolat</h2><p>Un gâteau en forme de hérisson pour ton anniversaire ! Il faut du chocolat, des œufs, du beurre et des amandes pour faire les piquants.</p>'},
+'super-promo.com':{t:'SUPER PROMO',i:'💰',h:()=>'<div class="shop"><div class="box"><h2>💰 SUPER PROMO !!!</h2><p>Tout à -50 % ! Peluches, jouets, voyages, télescopes…</p><p><b>Une publicité veut te faire acheter quelque chose.</b> Ce n\'est pas une page pour apprendre.</p></div></div>'},
+'jeux-gratuits.be':{t:'Jeux gratuits',i:'🎮',h:b=>'<div class="game"><h2>🎮 Jeux gratuits</h2>'+A('super-promo.com','<span class="flashy">⬇ TÉLÉCHARGER MAINTENANT ⬇</span>')+'<p>Jeu des couleurs : retrouve les paires ! <button class="play" data-pop="play">▶ Jouer</button></p>'+A('super-promo.com','<span class="flashy g">🎁 CLIQUE ICI POUR DES PIÈCES GRATUITES</span>')+(b.flags.playing?'<p class="fact" style="color:#1b2533">Le jeu commence ! (C\'est un faux jeu, pour l\'exercice.)</p>':'')+'</div>'+(b.flags.popClosed?'':'<div class="overlay"><div class="pop"><button class="close" data-pop="close" aria-label="Fermer">✕</button><div style="font-size:44px">🎉</div><h3 style="font-size:26px">BRAVO !!!</h3><p>Tu es le 1 000 000e visiteur !<br>Tu as gagné une <b>tablette</b> !</p><button class="win" data-pop="win">JE RÉCUPÈRE MON CADEAU</button></div></div>')}
+};
+function sform(v){return '<form class="sform" data-sf><input value="'+esc(v)+'" placeholder="Tape ta recherche…" aria-label="Recherche"><button>🔍 Chercher</button></form>'}
+
+/* ---------- Moteur de recherche ---------- */
+const IDX=[
+{u:'kidipedia.be/animaux/herisson',t:'Le hérisson – Kidipedia',d:'Où vit le hérisson ? Que mange-t-il ? Combien a-t-il de piquants ?',k:'herisson herissons piquants mange manger nourriture alimentation animal'},
+{u:'cuisine-facile.be/gateau-herisson',t:'Recette : gâteau hérisson au chocolat',d:'Un gâteau en forme de hérisson, facile à préparer.',k:'herisson gateau chocolat recette mange manger'},
+{u:'kidipedia.be/animaux/oursin',t:'L\'oursin, le « hérisson de mer » – Kidipedia',d:'Un animal à piquants qui vit au fond de la mer.',k:'herisson mer oursin piquants'},
+{u:'kidipedia.be/animaux/araignee',t:'L\'araignée – Kidipedia',d:'Combien de pattes a une araignée ?',k:'araignee araignees pattes toile animal'},
+{u:'kidipedia.be/animaux/pieuvre',t:'La pieuvre – Kidipedia',d:'Bras, ventouses et trois cœurs.',k:'pieuvre poulpe coeur coeurs bras animal'},
+{u:'kidipedia.be/animaux/sanglier',t:'Le sanglier – Kidipedia',d:'Le sanglier et ses marcassins.',k:'sanglier sangliers marcassin foret vit animal'},
+{u:'kidipedia.be/animaux/abeille',t:'L\'abeille – Kidipedia',d:'L\'abeille fabrique le miel.',k:'abeille abeilles miel insecte animal'},
+{u:'kidipedia.be/planetes/mars',t:'Mars, la planète rouge – Kidipedia',d:'Pourquoi Mars est rouge ? Combien a-t-elle de lunes ?',k:'mars planete rouge lune lunes'},
+{u:'kidipedia.be/planetes/jupiter',t:'Jupiter – Kidipedia',d:'La géante du système solaire.',k:'jupiter planete grande'},
+{u:'kidipedia.be/planetes/terre',t:'La Terre – Kidipedia',d:'Notre planète bleue.',k:'terre planete lune'},
+{u:'kidipedia.be/corps/squelette',t:'Le squelette – Kidipedia',d:'Combien d\'os dans le corps ?',k:'os squelette corps'},
+{u:'kidipedia.be/corps/coeur',t:'Le cœur – Kidipedia',d:'Le muscle qui envoie le sang.',k:'coeur corps sang muscle'},
+{u:'kidipedia.be/monuments/tour-eiffel',t:'La tour Eiffel – Kidipedia',d:'Quand a-t-elle été construite ? Quelle est sa hauteur ?',k:'tour eiffel hauteur haute paris monument mesure'},
+{u:'kidipedia.be/monuments/atomium',t:'L\'Atomium – Kidipedia',d:'Le célèbre monument de Bruxelles.',k:'atomium bruxelles monument hauteur'},
+{u:'meteo-kids.be',t:'Météo Kids – le temps en Belgique',d:'Soleil, pluie ou neige ? Le temps dans les villes belges.',k:'meteo temps pluie soleil neige bruxelles liege namur bruges arlon'},
+{ad:1,u:'super-promo.com',t:'Peluche hérisson -50 % ! Livraison gratuite',d:'Achète maintenant, offre limitée !',k:'herisson peluche'},
+{ad:1,u:'super-promo.com',t:'Voyage à Paris pas cher !!!',d:'Réserve vite ton voyage.',k:'paris tour eiffel'},
+{ad:1,u:'super-promo.com',t:'Télescope en promo – voir les planètes',d:'Le meilleur prix du web !',k:'planete mars jupiter'}
+];
+const STOP=new Set('le la les l un une des de du d a au aux et est que qui quoi quel quelle quels quelles ce cette je j tu il on veux voudrais savoir comment pourquoi combien s te plait bonjour merci dis moi me en sur pour avec mon ma'.split(' '));
+const tokens=q=>noacc(q).split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w));
+const SQ='trouvetou.be/recherche?q=';
+function searchPage(q){
+ const tk=tokens(q);
+ const sc=IDX.map(e=>({e,s:tk.filter(w=>e.k.split(' ').includes(w)).length})).filter(x=>x.s>0);
+ const ads=sc.filter(x=>x.e.ad).slice(0,1), res=sc.filter(x=>!x.e.ad).sort((a,b)=>b.s-a.s);
+ const list=ads.concat(res).map(x=>'<div class="res">'+(x.e.ad?'<span class="ad">Annonce</span>':'')+'<span class="u">'+x.e.u+'</span><br><a data-go="'+x.e.u+'">'+esc(x.e.t)+'</a><div>'+esc(x.e.d)+'</div></div>').join('');
+ return '<div class="tlogo" style="font-size:30px;margin-top:0;text-align:left">Trouve<span>tou</span></div>'+sform(q).replace('class="sform"','class="sform" style="margin-left:0"')+(list||'<p>Aucun résultat. Essaie avec d\'autres mots, et vérifie l\'orthographe.</p>');
+}
+function info(u,b){
+ if(u==='nouvel-onglet')return{t:'Nouvel onglet',i:'🗂️',h:'<h2>Nouvel onglet</h2>'+sform('')+'<div class="tiles" style="justify-content:center">'+A('trouvetou.be','🔍 Trouvetou')+A('kidipedia.be','📚 Kidipedia')+A('meteo-kids.be','⛅ Météo Kids')+'</div>'};
+ if(u.startsWith(SQ)){const q=u.slice(SQ.length);return{t:q+' – Trouvetou',i:'🔍',h:searchPage(q)}}
+ const p=P[u];
+ if(p)return{t:p.t,i:p.i,h:p.h(b)};
+ return{t:'Page introuvable',i:'⚠️',h:'<div class="form404"><div style="font-size:60px">🤔</div><h2>Oups ! Cette page n\'existe pas.</h2><p>Vérifie l\'adresse : une lettre oubliée ? un espace en trop ? un point manquant ?</p></div>'};
+}
+const norm=u=>u.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'');
+function resolve(text){const t=text.trim();if(!t)return null;const n=norm(t);if(/\s/.test(n)||!n.includes('.'))return{url:SQ+t,q:t,query:true};return{url:n}}
+
+/* ---------- Le navigateur ---------- */
+function makeBrowser(stage,cfg,ctx,st){
+ const b={tabs:cfg.tabs.map(t=>typeof t==='string'?{h:[t],i:0}:{h:t.h.slice(),i:t.i}),cur:cfg.cur||0,flags:Object.assign({},cfg.flags||{})};
+ const el=document.createElement('div');el.className='browser';stage.appendChild(el);
+ b.url=()=>{const t=b.tabs[b.cur];return t.h[t.i]};
+ const go=u=>{const t=b.tabs[b.cur];t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i++};
+ let flash=false;
+ b.act=(a,d)=>{
+  if(a==='address'){d=resolve(d);if(!d)return false}
+  if(a==='search'){if(!d.trim())return false;d={url:SQ+d.trim(),q:d.trim(),query:true}}
+  let r='allow';
+  if(!ctx.done&&st.check)r=st.check(a,d,b,ctx)||'allow';
+  if(r==='deny')return false;
+  const t=b.tabs[b.cur];
+  if(a==='address'||a==='search')go(d.url);
+  else if(a==='link')go(d);
+  else if(a==='back'&&t.i>0)t.i--;
+  else if(a==='forward'&&t.i<t.h.length-1)t.i++;
+  else if(a==='reload')flash=true;
+  else if(a==='home')go(HOME);
+  else if(a==='newtab'){b.tabs.push({h:['nouvel-onglet'],i:0});b.cur=b.tabs.length-1}
+  else if(a==='switchtab')b.cur=d;
+  else if(a==='closetab'){b.tabs.splice(d,1);if(!b.tabs.length)b.tabs.push({h:['nouvel-onglet'],i:0});if(b.cur>=d&&b.cur>0)b.cur--;}
+  else if(a==='pop'){if(d==='close')b.flags.popClosed=true;if(d==='play')b.flags.playing=true}
+  if(a!=='focusaddr')render();
+  if(!ctx.done&&st.after)st.after(a,d,b,ctx);
+  if(!ctx.done&&st.arrive&&b.url()===st.arrive)ctx.ok();
+  return true;
+ };
+ function render(){
+  const u=b.url(),inf=info(u,b),t=b.tabs[b.cur];
+  el.innerHTML='<div class="tabbar">'+b.tabs.map((tb,k)=>{const f=info(tb.h[tb.i],b);return '<div class="tab'+(k===b.cur?' on':'')+'" data-tab="'+k+'" role="button" tabindex="0"><span>'+f.i+'</span><span class="tt">'+esc(f.t)+'</span><button class="x" data-close="'+k+'" title="Fermer l\'onglet" aria-label="Fermer l\'onglet">✕</button></div>'}).join('')+'<button class="newtab" data-a="newtab" title="Nouvel onglet" aria-label="Nouvel onglet">+</button></div>'+
+  '<div class="toolbar"><button class="tb" data-a="back" title="Retour" aria-label="Retour" '+(t.i>0?'':'disabled')+'>←</button><button class="tb" data-a="forward" title="Avancer" aria-label="Avancer" '+(t.i<t.h.length-1?'':'disabled')+'>→</button><button class="tb" data-a="reload" title="Actualiser" aria-label="Actualiser">↻</button><button class="tb" data-a="home" title="Accueil" aria-label="Accueil">🏠</button>'+
+  '<form class="addr" data-addr><span>🔒</span><input value="'+(u==='nouvel-onglet'?'':esc(u))+'" placeholder="Tape une adresse ou une recherche" aria-label="Barre d\'adresse" autocomplete="off" spellcheck="false"><button class="go" type="submit">OK</button></form></div>'+
+  '<div class="page'+(flash?' flash':'')+'">'+inf.h+'</div>';
+  flash=false;
+ }
+ el.addEventListener('click',e=>{
+  const c=e.target.closest('[data-close]');if(c){e.stopPropagation();b.act('closetab',+c.dataset.close);return}
+  const tb=e.target.closest('[data-tab]');if(tb){b.act('switchtab',+tb.dataset.tab);return}
+  const ac=e.target.closest('[data-a]');if(ac){b.act(ac.dataset.a);return}
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();b.act('link',g.dataset.go);return}
+  const p=e.target.closest('[data-pop]');if(p){b.act('pop',p.dataset.pop)}
+ });
+ el.addEventListener('mousedown',e=>{if(e.target.matches('.addr input')&&document.activeElement!==e.target){if(!b.act('focusaddr'))e.preventDefault()}});
+ el.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const v=f.querySelector('input').value;if(f.matches('[data-addr]'))b.act('address',v);else b.act('search',v)});
+ render();return b;
+}
+
+/* ---------- Niveaux ---------- */
+const PF={focusaddr:'la longue barre blanche en haut, où est écrite l\'adresse',back:'la flèche ← tout à gauche',forward:'la flèche → à côté de la flèche Retour',reload:'la flèche ronde ↻',home:'la petite maison 🏠',newtab:'le + à droite des onglets',link:'un mot souligné en bleu, dans la page'};
+function part(target,m,tip,tabs){return{m,tip,browser:{tabs:tabs||[{h:['kidipedia.be','kidipedia.be/animaux'],i:1}]},check(a,d,b,ctx){if(a===target){ctx.ok();return'allow'}ctx.fail('Ce n\'est pas ça. Cherche '+PF[target]+'.');return'deny'}}}
+function addr(target,m,tip){return{m,tip,arrive:target,browser:{tabs:['nouvel-onglet']},check(a,d,b,ctx){
+ if(a==='link'&&d===target){ctx.fail('Ici, on s\'entraîne à <b>écrire</b> l\'adresse dans la barre d\'adresse, tout en haut.');return'deny'}
+ if(a==='address'&&d.url!==target)ctx.fail(d.query?'Tu as fait une recherche au lieu d\'écrire l\'adresse. Vérifie le point « . » et qu\'il n\'y a pas d\'espace.':'Cette adresse n\'existe pas. Compare lettre par lettre avec <b>'+target+'</b>.');
+}}}
+const noTile=(target)=>(a,d,b,ctx)=>{if(a==='link'&&d===target&&b.url()==='nouvel-onglet'){ctx.fail('Écris l\'adresse dans la barre d\'adresse, en haut.');return'deny'}};
+
+const QJ={u:'https://www.qwantjunior.com/',n:'Qwant Junior',i:'🔍'},VK={u:'https://fr.vikidia.org/',n:'Vikidia',i:'📖'};
+const LEVELS=[
+{ico:'🧭',t:'Le navigateur',d:'Découvre les boutons du navigateur.',steps:[
+ part('focusaddr','Clique sur la <b>barre d\'adresse</b> : c\'est là qu\'on écrit l\'adresse d\'un site.','La barre d\'adresse montre où tu es sur internet. Chaque site a son adresse, comme chaque maison.'),
+ part('back','Clique sur le bouton <b>Retour</b> (la flèche ←) pour revenir à la page d\'avant.','Le bouton Retour te ramène à la page que tu regardais juste avant.'),
+ part('forward','Tu es revenu en arrière. Clique maintenant sur <b>Avancer</b> (la flèche →).','Avancer refait le chemin dans l\'autre sens.',[{h:['kidipedia.be','kidipedia.be/animaux'],i:0}]),
+ part('reload','Clique sur <b>Actualiser</b> (la flèche ronde ↻).','Actualiser recharge la page. C\'est utile quand une page s\'affiche mal.'),
+ part('home','Clique sur <b>Accueil</b> (la petite maison 🏠).','Le bouton Accueil t\'emmène sur ta page de départ. Ici, c\'est le moteur de recherche Trouvetou.'),
+ part('newtab','Ouvre un <b>nouvel onglet</b> avec le bouton <b>+</b>.','Un onglet, c\'est comme une nouvelle feuille : tu peux ouvrir plusieurs pages en même temps.'),
+ part('link','Clique sur un <b>lien</b> dans la page. Un lien est souvent bleu et souligné, et la souris devient une petite main 👆.','Un lien t\'emmène vers une autre page.',['kidipedia.be/animaux'])
+]},
+{ico:'⌨️',t:'Taper une adresse',d:'Écris l\'adresse d\'un site et appuie sur Entrée.',steps:[
+ addr('kidipedia.be','Va sur le site Kidipedia. Écris son adresse dans la barre d\'adresse : <b>kidipedia.be</b> puis appuie sur <b>Entrée</b>.','Une adresse n\'a jamais d\'espace. Le point « . » est très important.'),
+ addr('meteo-kids.be','Va sur <b>meteo-kids.be</b>. Attention au petit tiret « - » (touche 6 du haut du clavier) !','Bien joué ! Sans accent, sans espace : meteo, pas météo.'),
+ addr('trouvetou.be','Va sur le moteur de recherche <b>trouvetou.be</b>.','Trouvetou va t\'aider à chercher des informations.'),
+ addr('kidipedia.be/planetes','Va directement sur la page des planètes : <b>kidipedia.be/planetes</b><br><small>La barre « / » : Maj + la touche « : ».</small>','Après le « / », l\'adresse indique une page précise du site.')
+]},
+{ico:'🔗',t:'Suivre les liens',d:'Navigue dans un site pour trouver une réponse.',steps:[
+ {m:'Sur Kidipedia, trouve combien de pattes a une <b>araignée</b>.<br><small>Indice : Animaux, puis Araignée.</small>',browser:{tabs:['kidipedia.be']},q:{t:'Combien de pattes a une araignée ?',o:['6 pattes','8 pattes','10 pattes'],c:1,ok:'Exact : 8 pattes. Ce n\'est donc pas un insecte !'}},
+ {m:'Trouve quelle est <b>la plus grande planète</b>.',browser:{tabs:['kidipedia.be']},q:{t:'Quelle est la plus grande planète ?',o:['Mars','La Terre','Jupiter'],c:2,ok:'Oui, Jupiter ! Tu as utilisé les liens comme un pro.'}},
+ {m:'Trouve combien de <b>cœurs</b> a une pieuvre.<br><small>Tu peux utiliser la flèche ← pour revenir en arrière.</small>',browser:{tabs:['kidipedia.be']},q:{t:'Combien de cœurs a une pieuvre ?',o:['1 cœur','2 cœurs','3 cœurs'],c:2,ok:'Incroyable mais vrai : 3 cœurs !'}},
+ {m:'Dans le thème <b>Corps humain</b>, trouve la taille de ton cœur.',browser:{tabs:['kidipedia.be']},q:{t:'Ton cœur est à peu près de la taille…',o:['d\'un petit pois','de ton poing','d\'un ballon'],c:1,ok:'Oui, de la taille de ton poing.'}}
+]},
+{ico:'🗂️',t:'Les onglets',d:'Ouvre, change et ferme des onglets.',steps:[
+ {m:'Ouvre un <b>nouvel onglet</b> avec le bouton <b>+</b>.',tip:'Le nouvel onglet apparaît à droite. Kidipedia est toujours ouvert dans le premier onglet.',browser:{tabs:['kidipedia.be']},check(a,d,b,ctx){if(a==='newtab')ctx.ok()}},
+ {m:'Dans ce nouvel onglet, va sur <b>meteo-kids.be</b> en écrivant l\'adresse.',tip:'Tu as maintenant deux sites ouverts en même temps.',arrive:'meteo-kids.be',browser:{tabs:['kidipedia.be','nouvel-onglet'],cur:1},check:noTile('meteo-kids.be')},
+ {m:'Regarde la météo : quel temps fait-il à <b>Liège</b> ?',browser:{tabs:['kidipedia.be','meteo-kids.be'],cur:1},q:{t:'À Liège, il y a…',o:['☀️ du soleil','🌧️ de la pluie','❄️ de la neige'],c:1,ok:'Oui, de la pluie. Prends ton parapluie !'}},
+ {m:'Retourne sur <b>Kidipedia</b> en cliquant sur son onglet.',tip:'On passe d\'un onglet à l\'autre en cliquant dessus.',browser:{tabs:['kidipedia.be','meteo-kids.be'],cur:1},check(a,d,b,ctx){if(a==='switchtab'){if(d===0)ctx.ok();else ctx.fail('Ça, c\'est l\'onglet Météo Kids. Clique sur celui de Kidipedia.')}}},
+ {m:'Ferme l\'onglet <b>Météo Kids</b> avec sa petite croix <b>✕</b>.',tip:'Fermer les onglets dont on n\'a plus besoin, ça évite de se perdre.',browser:{tabs:['kidipedia.be','meteo-kids.be'],cur:0},check(a,d,b,ctx){if(a==='closetab'){if(d===1){ctx.ok();return}ctx.fail('Oups, ça c\'est l\'onglet Kidipedia. Ferme celui de Météo Kids.');return'deny'}}}
+]},
+{ico:'🔍',t:'Chercher sur internet',d:'Utilise un moteur de recherche et choisis le bon résultat.',steps:[
+ {m:'Tu veux savoir <b>ce que mange le hérisson</b>. Écris quelques mots dans Trouvetou, puis ouvre le <b>bon résultat</b>.',tip:'Tu as choisi le résultat qui répond vraiment à ta question.',arrive:'kidipedia.be/animaux/herisson',browser:{tabs:['trouvetou.be']},check(a,d,b,ctx){
+  if((a==='search'||a==='address')&&d.query&&!tokens(d.q).includes('herisson'))ctx.fail('Il manque le mot le plus important : le nom de l\'animal !');
+  if(a==='link'){if(d==='super-promo.com'){ctx.fail('C\'est une <b>publicité</b> : regarde le mot « Annonce ». Elle veut te vendre une peluche.');return'deny'}
+   if(d==='cuisine-facile.be/gateau-herisson'){ctx.fail('Ce site parle d\'un gâteau en forme de hérisson, pas de l\'animal. Lis bien le titre.');return'deny'}
+   if(d==='kidipedia.be/animaux/oursin'){ctx.fail('Le « hérisson de mer », c\'est l\'oursin. Ce n\'est pas notre animal !');return'deny'}}}},
+ {m:'Lis la page.',browser:{tabs:[{h:['trouvetou.be','kidipedia.be/animaux/herisson'],i:1}]},q:{t:'Que mange le hérisson ?',o:['Des glands et des racines','Des insectes, des vers et des escargots','Du miel'],c:1,ok:'Exact ! C\'est un chasseur de petites bêtes.'}},
+ {m:'Tu veux connaître <b>la hauteur de la tour Eiffel</b>.',q:{t:'Quels mots vas-tu écrire dans le moteur de recherche ?',o:['bonjour je voudrais savoir s\'il te plaît','tour Eiffel hauteur','tour'],c:1,w:'Ce n\'est pas le meilleur choix. Garde seulement les mots importants : de quoi parles-tu, et que veux-tu savoir ?',ok:'Oui ! Quelques mots importants suffisent.'}},
+ {m:'À toi ! Cherche la hauteur de la tour Eiffel avec Trouvetou.',browser:{tabs:['trouvetou.be']},q:{t:'Quelle est la hauteur de la tour Eiffel ?',o:['102 mètres','330 mètres','1889 mètres'],c:1,w:'Non. 102 m, c\'est l\'Atomium, et 1889, c\'est l\'année de construction !',ok:'Bravo, environ 330 mètres !'}},
+ {m:'Voici des résultats. <b>Clique sur celui qui est une publicité.</b>',browser:{tabs:[SQ+'planète Mars']},check(a,d,b,ctx){if(a==='link'){if(d==='super-promo.com')ctx.ok('Bien vu ! Le mot « Annonce » montre que c\'est une publicité. Elle est souvent tout en haut.');else ctx.fail('Ce n\'est pas une publicité. Cherche le petit mot « Annonce ».');return'deny'}}}
+]},
+{ico:'⚠️',t:'Pièges et publicités',d:'Repère les pièges et ne te laisse pas avoir.',steps:[
+ {m:'Tu arrives sur un site de jeux… et une fenêtre apparaît ! <b>Ferme-la sans tomber dans le piège.</b>',tip:'Personne ne gagne une tablette comme ça. Pour fermer, on cherche la petite croix ✕, souvent dans un coin.',browser:{tabs:['jeux-gratuits.be']},check(a,d,b,ctx){if(a==='pop'){if(d==='close'){ctx.ok();return}if(d==='win'){ctx.fail('C\'est un <b>piège</b> ! Ce « cadeau » n\'existe pas. Cherche la petite croix ✕ pour fermer.');return'deny'}}if(a==='link'){ctx.fail('Ferme d\'abord la fenêtre avec la petite croix ✕.');return'deny'}}},
+ {m:'Lance le jeu des couleurs <b>sans cliquer sur une publicité</b>.',tip:'Les gros boutons qui clignotent sont souvent des publicités. Le vrai bouton est parfois plus petit.',browser:{tabs:['jeux-gratuits.be'],flags:{popClosed:true}},check(a,d,b,ctx){if(a==='pop'&&d==='play')ctx.ok();if(a==='link'&&d==='super-promo.com'){ctx.fail('C\'est une publicité déguisée en bouton ! Cherche le vrai bouton du jeu.');return'deny'}}},
+ {m:'Un message apparaît sur l\'écran : <b>« ALERTE ! Ton ordinateur a un virus ! Appelle vite ce numéro ! »</b>',q:{t:'Que fais-tu ?',o:['J\'appelle le numéro','Je ne clique sur rien et je préviens un adulte','Je clique sur OK'],c:1,w:'Non : c\'est un faux message pour faire peur. Ne clique pas, préviens un adulte.',ok:'Parfait. Ces faux messages veulent te faire peur pour que tu cliques.'}},
+ {m:'Un site écrit : <b>« Les vaches pondent des œufs. »</b>',q:{t:'Que fais-tu ?',o:['Je le crois, c\'est sur internet','Je vérifie sur un autre site sérieux ou je demande à un adulte','Je l\'envoie à tous mes copains'],c:1,w:'Attention : tout ce qui est écrit sur internet n\'est pas vrai !',ok:'Oui ! Sur internet, n\'importe qui peut écrire n\'importe quoi. On vérifie.'}},
+ {m:'Un jeu te demande <b>ton nom, ton adresse et le nom de ton école</b> pour pouvoir jouer.',q:{t:'Que fais-tu ?',o:['Je remplis vite pour jouer','Je ne remplis rien et je demande à un adulte','Je donne l\'adresse d\'un copain'],c:1,w:'Non. Ces informations sont personnelles : on ne les donne pas sans un adulte.',ok:'Bravo, tu protèges tes informations !'}}
+]},
+{ico:'🔒',t:'Mes infos, je les protège',d:'Ce que je peux dire, et ce que je garde pour moi.',steps:[
+ {m:'Pour chaque carte, choisis : est-ce que je peux le dire sur internet, ou est-ce que je le <b>garde secret</b> ?',sort:[['Ma couleur préférée',1],['Mon mot de passe',0],['Mon adresse',0],['Mon animal préféré',1],['Mon numéro de téléphone',0],['Le nom de mon école',0],['Une photo de moi',0,'Une photo de toi, on ne la montre pas sans l\'accord d\'un adulte.'],['Mon sport préféré',1]]},
+ {m:'Tu dois choisir un mot de passe.',q:{t:'Quel est le mot de passe le plus solide ?',o:['1234','ton prénom','Girafe-Violette-27!'],c:2,w:'Trop facile à deviner ! Un bon mot de passe est long et mélange lettres, chiffres et signes.',ok:'Oui : long, avec des lettres, des chiffres et des signes.'}},
+ {m:'Ton mot de passe, c\'est comme la clé de ta maison.',q:{t:'À qui peux-tu le dire ?',o:['À mon meilleur ami','À mes parents','À tout le monde'],c:1,w:'Non : même un ami pourrait le répéter. Seuls tes parents peuvent le connaître.',ok:'Oui, seulement à tes parents.'}},
+ {m:'Dans un jeu, quelqu\'un que tu ne connais pas t\'écrit : <b>« Salut ! Envoie-moi une photo de toi. »</b>',q:{t:'Que fais-tu ?',o:['Je réponds et j\'envoie une photo','Je ne réponds pas et je montre le message à un adulte','J\'envoie la photo d\'un copain'],c:1,w:'Non ! On ne sait jamais vraiment qui se cache derrière un écran. Montre le message à un adulte.',ok:'Parfait. Si quelque chose te gêne sur internet, parles-en toujours à un adulte.'}}
+]},
+{ico:'🏆',t:'Mission finale',d:'Utilise tout ce que tu as appris !',steps:[
+ {m:'Avec Trouvetou, trouve <b>combien de lunes a Mars</b>.',browser:{tabs:['trouvetou.be']},q:{t:'Mars a…',o:['aucune lune','1 lune','2 lunes'],c:2,ok:'Oui, 2 petites lunes : Phobos et Déimos.'}},
+ {m:'Ouvre un <b>nouvel onglet</b>, va sur <b>meteo-kids.be</b> et regarde le temps à <b>Arlon</b>.',browser:{tabs:['kidipedia.be/planetes/mars']},check:noTile('meteo-kids.be'),q:{t:'À Arlon, il y a…',o:['☀️ du soleil','🌧️ de la pluie','❄️ de la neige'],c:2,ok:'Oui, de la neige ! Il fait souvent plus froid dans le sud du pays.'}},
+ {m:'Retourne sur l\'onglet <b>Kidipedia</b>, puis trouve <b>combien d\'os</b> a le squelette d\'un adulte.',browser:{tabs:['kidipedia.be/planetes/mars','meteo-kids.be'],cur:1},q:{t:'Le squelette d\'un adulte compte…',o:['26 os','206 os','2 006 os'],c:1,ok:'Bravo, 206 os !'}},
+ {m:'Dernière mission : écris l\'adresse <b>kidipedia.be</b> et trouve <b>où vit le sanglier</b>.',browser:{tabs:['jeux-gratuits.be'],flags:{popClosed:true}},check(a,d,b,ctx){if(a==='link'&&d==='super-promo.com'){ctx.fail('Attention, c\'est une publicité ! Écris plutôt l\'adresse kidipedia.be dans la barre d\'adresse.');return'deny'}},q:{t:'Le sanglier vit…',o:['dans la mer','dans la forêt','dans le désert'],c:1,ok:'Dans la forêt ! Tu es un vrai explorateur du web !'}}
+]},
+{ico:'🌍',t:'Vraies recherches',d:'Cherche sur le vrai internet ! (connexion nécessaire)',steps:[
+ {real:QJ,m:'Cette fois, c\'est le <b>vrai internet</b> ! Ouvre <b>Qwant Junior</b>, cherche la réponse, puis reviens ici pour l\'écrire.',t:'Quelle est la capitale de l\'Australie ?',acc:['canberra'],kw:'capitale Australie',ok:'Canberra ! Beaucoup de gens pensent à Sydney, mais ce n\'est pas la capitale.'},
+ {real:QJ,m:'Avec Qwant Junior, trouve la réponse à cette question.',t:'En quelle année un homme a-t-il marché sur la Lune pour la première fois ?',acc:['1969'],num:1,kw:'premier homme Lune année',ok:'En 1969 ! C\'était l\'astronaute Neil Armstrong.'},
+ {real:QJ,m:'Avec Qwant Junior, trouve la réponse à cette question.',t:'Combien de dents a un adulte ?',acc:['32'],num:1,kw:'nombre dents adulte',ok:'32 dents, en comptant les dents de sagesse.'},
+ {real:QJ,m:'Avec Qwant Junior, trouve la réponse à cette question.',t:'Quel est le plus grand animal du monde ?',acc:['baleine bleue','rorqual bleu'],kw:'plus grand animal monde',ok:'La baleine bleue ! Elle peut mesurer plus de 25 mètres.'},
+ {real:VK,m:'Ouvre l\'encyclopédie <b>Vikidia</b> (c\'est un Wikipédia pour les enfants) et cherche la réponse.',t:'Combien de pattes a une fourmi ?',acc:['6','six'],num:1,kw:'fourmi',ok:'6 pattes : la fourmi est un insecte, comme l\'abeille.'},
+ {real:QJ,m:'Dernière vraie recherche ! Une question sur la Belgique.',t:'Quel est le point le plus haut de Belgique ?',acc:['botrange'],kw:'point le plus haut Belgique',ok:'Le Signal de Botrange, dans les Hautes Fagnes : 694 mètres !'}
+]}
+];
+
+/* ---------- Écrans ---------- */
+const starHtml=n=>'<div class="stars">'+[1,2,3].map(k=>k<=n?'★':'<span class="off">★</span>').join('')+'</div>';
+let S=null;
+function welcome(){
+ S=null;me='';
+ const names=Object.keys(DB.players).sort((a,b)=>a.localeCompare(b,'fr'));
+ app.innerHTML='<div class="top"><div style="font-size:56px">🦉</div><div><h1>Explorateur du Web</h1><p>Bonjour ! Je suis Hector le hibou. Je vais t\'aider à explorer internet.</p></div></div>'+
+ '<div class="panel welcome"><h2>Comment t\'appelles-tu ?</h2><p class="small" style="color:var(--muted)">Écris seulement ton <b>prénom</b>. (Ton nom de famille, tu le gardes pour toi !)</p>'+
+ '<form class="ans" id="wf"><input id="wn" maxlength="20" placeholder="Ton prénom" autocomplete="off" aria-label="Ton prénom"><button class="btn sun">C\'est parti ! →</button></form>'+
+ (names.length?'<p style="margin-top:18px"><b>Tu es déjà venu·e ?</b> Clique sur ton prénom :</p><div class="opts">'+names.map(n=>{const p=DB.players[n]||{},t=Object.values(p).reduce((a,b)=>a+b,0);return '<button class="opt" data-n="'+esc(n)+'">'+esc(n)+' <span style="color:#f2ad00">★ '+t+'</span></button>'}).join('')+'</div>':'')+'</div>';
+ const wn=document.getElementById('wn');
+ document.getElementById('wf').onsubmit=e=>{e.preventDefault();let v=wn.value.trim().replace(/\s+/g,' ');if(!v){wn.focus();return}v=v.charAt(0).toUpperCase()+v.slice(1);login(v)};
+ app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>login(b.dataset.n));
+}
+function login(n){
+ const found=Object.keys(DB.players).find(k=>k.toLowerCase()===n.toLowerCase());
+ me=found||n;prog=DB.players[me]||{};DB.last=me;save();menu(!found);
+}
+function menu(isNew){
+ S=null;
+ const total=LEVELS.reduce((s,_,i)=>s+(prog[i]||0),0);
+ app.innerHTML='<div class="top"><div style="font-size:56px">🦉</div><div><h1>'+(isNew?'Bienvenue, ':'Bonjour, ')+NM()+' !</h1><p>'+menuMsg(total)+' Dans les niveaux 1 à 8, tout est pour de faux : tu peux cliquer sans danger !</p></div><button class="btn ghost" id="who" style="margin-left:auto">Changer d\'élève</button></div>'+
+ '<div class="grid">'+LEVELS.map((L,i)=>'<button class="lvl" data-l="'+i+'"><span class="num">'+(i+1)+'</span><span class="ico">'+L.ico+'</span><h3>'+L.t+'</h3><p>'+L.d+'</p>'+starHtml(prog[i]||0)+'</button>').join('')+'</div>'+
+ '<div class="foot"><span>⭐ '+total+' / '+LEVELS.length*3+' étoiles</span><button class="btn ghost" id="reset">Effacer ma progression</button><span style="opacity:.8">Les niveaux 1 à 8 fonctionnent sans internet. Le niveau 9 a besoin d\'une connexion.</span></div>';
+ app.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>openLevel(+x.dataset.l));
+ const r=document.getElementById('reset');let armed=false;
+ r.onclick=()=>{if(!armed){armed=true;r.textContent='Clique encore pour confirmer';return}prog={};save();menu()};
+ document.getElementById('who').onclick=welcome;
+}
+function menuMsg(t){const max=LEVELS.length*3;
+ if(t===0)return 'Commence par le niveau 1, je t\'accompagne !';
+ if(t>=max)return '🏆 Tu as toutes les étoiles : tu es un champion du web !';
+ if(t>=max*2/3)return 'Tu as déjà '+t+' étoiles, tu y es presque !';
+ return 'Tu as déjà '+t+' étoiles, continue comme ça !';}
+function openLevel(i){S={l:i,s:0,err:0};streak=0;step()}
+function step(){
+ const L=LEVELS[S.l],st=L.steps[S.s];S.stepErr=0;
+ app.innerHTML='<div class="bar"><button class="btn ghost" id="back">← Menu</button><h2>'+(S.l+1)+'. '+L.t+'</h2><div class="dots">'+L.steps.map((_,k)=>'<i class="'+(k<S.s?'done':k===S.s?'now':'')+'"></i>').join('')+'</div></div>'+
+ '<div class="panel"><div class="mission"><div class="owl">🦉</div><div class="txt"><small style="color:var(--muted)">Mission '+(S.s+1)+' sur '+L.steps.length+'</small><br>'+st.m+'</div></div><div id="stage"></div><div class="choices" id="ch"></div><div class="feedback" id="fb"></div></div>';
+ document.getElementById('back').onclick=menu;
+ const fb=document.getElementById('fb'),ch=document.getElementById('ch'),stage=document.getElementById('stage');
+ const ctx={done:false,
+  ok(msg){if(ctx.done)return;ctx.done=true;fb.className='feedback ok';const er=S.stepErr;if(!er)streak++;else streak=0;fb.innerHTML='✅ '+fill(pick(OKS))+' '+(msg||st.tip||'')+(streak>0&&streak%3===0?'<div class="streak">'+fill(pick(STREAK))+'</div>':'')+'<br><button class="btn green" id="next">Continuer →</button>';ch.querySelectorAll('.opt').forEach(o=>o.disabled=true);const n=document.getElementById('next');n.onclick=nextStep;n.focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})},
+  fail(msg){if(ctx.done)return;S.err++;S.stepErr=1;fb.className='feedback ko';fb.innerHTML='❌ '+msg+'<div class="enc">'+fill(pick(KOS))+'</div>'}
+ };
+ if(st.browser)makeBrowser(stage,st.browser,ctx,st);
+ if(st.q){const q=st.q;ch.innerHTML='<div class="q">'+q.t+'</div><div class="opts">'+q.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+o+'</button>').join('')+'</div>';
+  ch.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ctx.done)return;if(+b.dataset.k===q.c){b.classList.add('right');ctx.ok(q.ok)}else{b.classList.add('wrong');b.disabled=true;ctx.fail(q.w||'Ce n\'est pas la bonne réponse. Relis bien la page.')}})}
+ if(st.real){let tries=0;
+  stage.innerHTML='<div class="real"><a class="btn sun openreal" href="'+st.real.u+'" target="_blank" rel="noopener">'+st.real.i+' Ouvrir '+st.real.n+' ↗</a><p class="small" style="color:var(--muted)">Le site s\'ouvre dans un nouvel onglet. Quand tu as trouvé, reviens sur cet onglet-ci.</p>'+
+  '<div class="q">'+st.t+'</div><form class="ans"><input id="ans" placeholder="Écris ta réponse ici" autocomplete="off" aria-label="Ta réponse"><button class="btn">Vérifier</button></form><div class="hint" id="hint"></div></div>';
+  const inp=document.getElementById('ans'),hint=document.getElementById('hint');
+  stage.querySelector('.ans').onsubmit=e=>{e.preventDefault();if(ctx.done)return;const v=inp.value.trim();if(!v)return;
+   const nv=noacc(v);let good;
+   if(st.num){const ns=(nv.match(/\d+/g)||[]);const ws=nv.split(/[^a-z0-9]+/);good=st.acc.some(a=>ns.includes(a)||ws.includes(a))}else good=st.acc.some(a=>nv.includes(noacc(a)));
+   if(good){inp.disabled=true;ctx.ok(st.ok)}else{tries++;ctx.fail('Ce n\'est pas encore ça. Relis bien la page et vérifie l\'orthographe.');
+    if(tries>=1)hint.innerHTML='💡 Essaie ces mots-clés : <b>'+st.kw+'</b>';
+    if(tries>=3)hint.innerHTML+='<br>Toujours bloqué ? Demande de l\'aide à ton enseignant.'}};
+ }
+ if(st.sort){let k=0;const cards=st.sort;
+  const show=()=>{if(k>=cards.length){stage.innerHTML='<div class="sort"><div class="card">🎉 Toutes les cartes sont triées !</div></div>';ctx.ok('Tes informations personnelles, tu les gardes pour toi. En cas de doute, demande à un adulte.');return}
+   stage.innerHTML='<div class="sort"><p class="small" style="color:var(--muted)">Carte '+(k+1)+' sur '+cards.length+'</p><div class="card">'+cards[k][0]+'</div><div class="opts"><button class="opt" data-v="1">✅ Je peux le dire</button><button class="opt" data-v="0">🔒 Je le garde secret</button></div></div>';
+   stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const c=cards[k];if(+b.dataset.v===c[1]){fb.className='feedback';k++;show()}else ctx.fail(c[2]||(c[1]?'Ça, tu peux le dire : ça ne permet pas de te retrouver.':'Non ! Avec ça, quelqu\'un pourrait te retrouver ou entrer dans tes comptes. On le garde secret.'))})};
+  show()}
+}
+function nextStep(){S.s++;if(S.s>=LEVELS[S.l].steps.length)end();else{step();window.scrollTo({top:0,behavior:'smooth'})}}
+function end(){
+ const n=S.err<=1?3:S.err<=3?2:1,i=S.l;
+ prog[i]=Math.max(prog[i]||0,n);save();
+ const msg=n===3?'Parfait, '+NM()+' ! Tu es un vrai explorateur !':n===2?'Très bien, '+NM()+' ! Encore un petit effort pour 3 étoiles.':'Niveau terminé, '+NM()+' ! Tu progresses : recommence pour gagner plus d\'étoiles.';
+ app.innerHTML='<div class="panel end"><div style="font-size:60px">🦉</div><h2>'+msg+'</h2><div class="big">'+[1,2,3].map(k=>k<=n?'★':'<span style="color:var(--line)">★</span>').join('')+'</div><p>'+(S.err===0?'Aucune erreur !':S.err+' erreur'+(S.err>1?'s':''))+'</p><div class="opts">'+
+ '<button class="btn sec" id="again" style="background:var(--chrome2);color:var(--ink)">↻ Rejouer</button>'+(i<LEVELS.length-1?'<button class="btn sun" id="nxt">Niveau suivant →</button>':'')+'<button class="btn" id="mn">Menu</button></div></div>';
+ document.getElementById('again').onclick=()=>openLevel(i);
+ document.getElementById('mn').onclick=menu;
+ const nx=document.getElementById('nxt');if(nx)nx.onclick=()=>openLevel(i+1);
+}
+welcome();
+}
+</script>
+</body>
+</html>
