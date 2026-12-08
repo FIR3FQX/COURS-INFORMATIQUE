@@ -61,11 +61,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .level-head h2{font-size:clamp(26px,4vw,36px)}
 .level-head .hint{display:block;margin:6px 0 0;color:var(--muted);font-size:16.5px;font-weight:600;max-width:78ch}
 .level-head h2{font-size:clamp(24px,4vw,34px)}
-.stage{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 #e0d9cb;display:flex;gap:20px;align-items:flex-start}
-.stage-main{flex:1;min-width:0}
-.stage-side{width:290px;flex:none;position:sticky;top:12px}
-.stage-side .mission{position:static;margin-bottom:0}
-@media(max-width:860px){.stage{flex-direction:column}.stage-side{position:static;width:auto}}
+.stage{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 #e0d9cb}
 .mission{position:sticky;top:10px;z-index:30;background:var(--accent);color:#fff;border-radius:14px;padding:13px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 3px 0 #0b544e;font-size:18px}
 .feedback{border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700;display:none}
 .feedback.ok{display:block;background:#e2f6ea;color:#0d6b38}
@@ -131,7 +127,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .sim-side li.ok{color:#15803d}
 .sim-side li.ok .box{background:#15803d;border-color:#15803d}
 
-.dlg.brief-card{width:min(720px,94vw);display:flex;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
+.dlg.brief-card{width:min(760px,94vw);display:flex;flex-direction:row;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
 .brief-main{flex:1;padding:30px 34px;text-align:left;min-width:0}
 .brief-eyebrow{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--brief-accent,#e8cc80)}
 .brief-title{font-size:33px;font-weight:900;letter-spacing:-.4px;margin:8px 0 10px;color:#fffdf2;line-height:1.1}
@@ -140,7 +136,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .brief-go{background:var(--brief-accent,#e8cc80);color:#263226;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16.5px;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
 .brief-go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 #brief-meta{font-size:13px;font-weight:800;color:var(--brief-accent,#e8cc80)}
-.brief-art{width:235px;flex:none;position:relative;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
+.brief-art{width:250px;flex:none;position:relative;min-height:280px;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
 .brief-art::before{content:"";position:absolute;inset:0;opacity:.55;background:radial-gradient(circle, var(--brief-dots,#c0cdb0) 1px, transparent 1.4px) 2px 2px/15px 15px;-webkit-mask-image:radial-gradient(ellipse, black, transparent 76%);mask-image:radial-gradient(ellipse, black, transparent 76%)}
 .brief-art .b-ico{position:absolute;display:grid;place-items:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @media(max-width:560px){.brief-art{display:none}}
@@ -194,6 +190,8 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 .tb-btn{height:40px;min-width:44px;border:0;border-radius:10px;background:transparent;font-size:22px;display:grid;place-items:center;padding:0 10px}
 .tb-btn:hover{background:rgba(0,0,0,.08)}
 .tb-clock{position:absolute;right:12px;text-align:right;font-size:12px;font-weight:700;line-height:1.2}
+#win-explorer{left:6%;top:5%;width:88%;height:82%}
+#win-notepad{left:18%;top:12%;width:64%;height:70%}
 .win{position:absolute;background:#f6f8fb;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.12);z-index:2}
 .win.on{display:flex}
 .win.front{z-index:3}
@@ -324,7 +322,7 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
   <div class="desk-icons" id="desk-icons"></div>
 
   <!-- fenêtre explorateur -->
-  <div class="win" id="win-explorer" style="left:6%;top:5%;width:88%;height:82%">
+  <div class="win" id="win-explorer">
     <div class="win-title"><span>📁</span><span id="win-explorer-title">Explorateur de fichiers</span><span class="muted" style="font-size:12px;font-style:italic;font-weight:600">— clic droit sur un élément pour plus d'actions</span><span class="sp"></span><button class="win-x" data-close="win-explorer" type="button">✖</button></div>
     <div class="ribbon" id="ribbon">
       <button type="button" data-act="new-folder">📁+ Nouveau dossier</button>
@@ -342,7 +340,7 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
   </div>
 
   <!-- fenêtre bloc-notes (niveau 9) -->
-  <div class="win" id="win-notepad" style="left:18%;top:12%;width:64%;height:70%">
+  <div class="win" id="win-notepad">
     <div class="win-title"><span>📝</span><span>Bloc-notes — sans titre</span><span class="sp"></span><button class="win-x" data-close="win-notepad" type="button">✖</button></div>
     <div class="ribbon">
       <button type="button" id="np-file-menu">Fichier ▾</button>
@@ -486,14 +484,6 @@ function showLevel(n){
   nb.textContent = n < 11 ? "Exercice suivant ➜  (" + (n + 1) + "/10)" : "🏠 Retour au menu";
   nb.onclick = () => { n < 11 ? showLevel(n + 1) : showHome(); };
   L.render(st, () => showLevel(n));
-  const m0 = st.querySelector(":scope > .mission");
-  if (m0){
-    const main = document.createElement("div"); main.className = "stage-main";
-    const side = document.createElement("aside"); side.className = "stage-side";
-    Array.from(st.childNodes).forEach(n => { if (n !== m0) main.appendChild(n); });
-    side.appendChild(m0);
-    st.appendChild(main); st.appendChild(side);
-  }
   renderScore();
   window.scrollTo(0, 0);
   const m = st.querySelector(".mission");
@@ -1707,6 +1697,7 @@ LEVELS[10] = {
       {label:"Modifier le texte, puis Enregistrer (mise à jour)", ok:false}
     ];
     SIM.mission.steps = steps;
+    renderSide();
     const say = text => {
       steps[0].ok = !!(savedNode && correctPath(savedNode));
       steps[1].ok = completed;
