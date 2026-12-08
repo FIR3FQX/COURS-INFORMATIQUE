@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison des dossiers — explorer les fichiers comme une maison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, clair, encourageant, pour enfants de 5e-6e primaire
+   IDEA: un ordinateur en jouet — d'abord une maison a explorer, puis un vrai
+   bureau Windows 11 en miniature ou tout se fait en cliquer-glisser
+   PICTURE: la maison en coupe, puis le bureau avec ses fenetres et sa corbeille
+   COLOUR and TYPE: ciel bleu franc, jaune soleil, vert reussite ; Baloo 2 + Nunito
+   LAYOUT: menu de cartes-niveaux, puis un niveau a la fois, en une colonne */
+:root{color-scheme:light dark;
+--bg:light-dark(#3d8ef0,#0f2747);--paper:light-dark(#ffffff,#16263b);--ink:light-dark(#152238,#e8eef7);
+--muted:light-dark(#566479,#a9b6c8);--sun:#ffc93c;--green:#1fa45a;--red:#e2474c;--blue:#2368d8;
+--chrome:light-dark(#dfe5ec,#26364c);--chrome2:light-dark(#f4f6f9,#1d2c41);--line:light-dark(#c3ccd7,#3a4b63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.baloo{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.top{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,5vw,44px)}
+.top p{margin:0;opacity:.92}
+.top>div:nth-child(2){flex:1 1 320px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn.sun{background:var(--sun);color:#152238}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px;margin-top:22px}
+.lvl{background:var(--paper);border:0;border-radius:20px;padding:18px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .15s;display:flex;flex-direction:column;position:relative;color:var(--ink)}
+.lvl:hover{transform:translateY(-3px)}
+.lvl.done{outline:3px solid var(--green)}
+.lvl .num{display:inline-grid;place-items:center;background:var(--sun);color:#152238;border-radius:50%;width:40px;height:40px;font:800 20px "Baloo 2",sans-serif}
+.lvl .ico{position:absolute;top:16px;right:16px;font-size:34px}
+.lvl h3{font-size:21px;margin:10px 0 4px}
+.lvl p{margin:0;color:var(--muted);font-size:15px}
+.stars{color:#f2ad00;font-size:24px;letter-spacing:3px;margin-top:8px}
+.stars .off{color:var(--line)}
+.foot{color:#fff;margin-top:24px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.score-chip{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 16px;font-weight:800}
+
+/* ---- zone de niveau ---- */
+.level-head{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap;margin-bottom:16px}
+.level-head h2{font-size:clamp(24px,4vw,34px)}
+.level-head .hint{opacity:.92;flex:1 1 260px}
+.stage{background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,30px);box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.mission{background:light-dark(#fff8e1,#3a2f14);border:2px dashed var(--sun);border-radius:16px;padding:12px 16px;font-weight:700;margin-bottom:18px}
+.feedback{border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700;display:none}
+.feedback.ok{display:block;background:light-dark(#e2f6ea,#123a26);color:light-dark(#0d6b38,#7fe0a8)}
+.feedback.ko{display:block;background:light-dark(#fdeaea,#4a1d20);color:light-dark(#b3262b,#ff9a9d)}
+.next-row{display:flex;justify-content:flex-end;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{border:2px solid var(--line);background:var(--chrome2);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.chip.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip.good{background:var(--green);color:#fff;border-color:var(--green)}
+.chip.bad{background:var(--red);color:#fff;border-color:var(--red)}
+.cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.pick{background:var(--chrome2);border:3px solid var(--line);border-radius:18px;padding:16px 14px;font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:110px;min-height:110px;justify-content:center}
+.pick .big{font-size:40px}
+.pick.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+.pick.good{border-color:var(--green);background:var(--green);color:#fff}
+.pick.bad{border-color:var(--red);background:var(--red);color:#fff}
+.pick:disabled{opacity:.55;cursor:default}
+
+/* ---- niveau 2 : decomposition d'un nom de fichier ---- */
+.fname{display:flex;align-items:center;justify-content:center;gap:0;font:800 clamp(22px,4.5vw,34px) "Baloo 2",monospace;background:var(--chrome2);border:3px solid var(--line);border-radius:16px;padding:14px;flex-wrap:wrap}
+.fname span{padding:2px 6px;border-radius:8px;border:3px solid transparent}
+.fname span.part{cursor:pointer}
+.fname span.part:hover{border-color:var(--sun)}
+.fname span.ok{border-color:var(--green);background:var(--green);color:#fff}
+.fname span.no{border-color:var(--red);background:var(--red);color:#fff;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:12px;color:var(--muted);font-weight:700}
+
+/* ---- niveau 3 : tri des extensions ---- */
+.sort-wrap{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.sort-wrap{grid-template-columns:1.2fr .8fr}}
+.file-bank{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;min-height:120px;background:var(--chrome2);border-radius:16px;padding:14px;border:2px solid var(--line)}
+.ext-card{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:86px}
+.ext-card .eico{font-size:30px}
+.ext-card.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+.ext-card.placed{opacity:.4;pointer-events:none}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.cat{border:3px dashed var(--line);border-radius:16px;padding:10px;min-height:120px;background:var(--chrome2)}
+.cat h4{margin:0 0 8px;text-align:center;font-size:16px}
+.cat .drop-hint{text-align:center;color:var(--muted);font-size:13px}
+.cat.over{border-color:var(--sun);background:light-dark(#fff8e1,#3a2f14)}
+.cat .ext-card{margin:4px auto;display:flex}
+.mystery{background:light-dark(#eef3fb,#1c2f4d);border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+
+/* ---- niveau 4 : maison en coupe ---- */
+.house{display:grid;grid-template-rows:repeat(4,auto);gap:6px;max-width:520px;margin:0 auto}
+.floor{border:3px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;background:var(--chrome2);cursor:pointer;text-align:left;width:100%}
+.floor:hover{border-color:var(--sun)}
+.floor.found{border-color:var(--green);background:light-dark(#e2f6ea,#123a26)}
+.floor .fico{font-size:34px}
+.floor .fname2{font-weight:800}
+.floor .fdesc{color:var(--muted);font-size:14px}
+.house-info{margin-top:16px;background:var(--chrome2);border-radius:14px;padding:14px 16px;min-height:70px;font-weight:600}
+
+/* ---- niveau 5 : arborescence cliquable ---- */
+.tree{border:2px solid var(--line);border-radius:16px;background:var(--chrome2);padding:14px;max-height:420px;overflow:auto}
+.tnode{margin:4px 0}
+.tbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:2px solid transparent;border-radius:10px;padding:8px 10px;font-weight:700}
+.tbtn:hover{background:var(--paper);border-color:var(--line)}
+.tbtn.open{background:var(--paper);border-color:var(--blue)}
+.tkids{margin-left:26px;border-left:3px solid var(--line);padding-left:10px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--chrome2);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-weight:800}
+.crumbs .sep{color:var(--muted)}
+.crumbs .cur{background:var(--sun);color:#152238;border-radius:8px;padding:2px 10px}
+
+/* ---- simulateur Windows 11 ---- */
+.desktop{display:none;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.18);
+background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-height:640px;color:#152238}
+.desktop.on{display:block}
+.desk-icons{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:10px;z-index:1}
+.desk-ico{width:92px;background:transparent;border:2px solid transparent;border-radius:10px;padding:8px 4px;color:#fff;text-align:center;font-size:12px;font-weight:700;cursor:pointer}
+.desk-ico:hover,.desk-ico.sel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+.desk-ico .di{font-size:34px;display:block}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(240,244,250,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:10px;z-index:5;border-top:1px solid rgba(0,0,0,.08)}
+.tb-btn{height:40px;min-width:44px;border:0;border-radius:10px;background:transparent;font-size:22px;display:grid;place-items:center;padding:0 10px}
+.tb-btn:hover{background:rgba(0,0,0,.08)}
+.tb-clock{position:absolute;right:12px;text-align:right;font-size:12px;font-weight:700;line-height:1.2}
+.win{position:absolute;background:#f6f8fb;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.12);z-index:2}
+.win.on{display:flex}
+.win-title{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e8ef;font-weight:800;font-size:14px}
+.win-title .sp{flex:1}
+.win-x{border:0;background:transparent;width:34px;height:28px;border-radius:6px;font-size:14px}
+.win-x:hover{background:#e2474c;color:#fff}
+.ribbon{display:flex;gap:6px;padding:6px 10px;background:#fbfcfe;border-bottom:1px solid #e3e8ef;flex-wrap:wrap}
+.ribbon button{border:1px solid #d5dbe4;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+.ribbon button:hover{background:#eaf1fd;border-color:#2368d8}
+.ribbon button:disabled{opacity:.4}
+.ex-body{display:flex;flex:1;min-height:0}
+.navpane{width:190px;background:#f0f3f8;border-right:1px solid #e3e8ef;padding:8px;overflow:auto;font-size:13px}
+.navpane .nitem{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:600}
+.navpane .nitem:hover{background:#e2e9f3}
+.navpane .nitem.cur{background:#d3e3fd;color:#174ea6}
+.navpane .nkids{margin-left:14px}
+.mainpane{flex:1;display:flex;flex-direction:column;min-width:0}
+.addrbar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-bottom:1px solid #e3e8ef;font-size:13px;overflow:auto}
+.addrbar .crumb{border:0;background:transparent;padding:4px 8px;border-radius:6px;font-weight:700;white-space:nowrap}
+.addrbar .crumb:hover{background:#eef2f8}
+.gridpane{flex:1;overflow:auto;padding:14px;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;background:#f6f8fb}
+.fitem{width:96px;border:2px solid transparent;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;background:transparent}
+.fitem:hover{background:#e8effb}
+.fitem.sel{background:#d3e3fd;border-color:#2368d8}
+.fitem.drag{opacity:.5}
+.fitem .fi{font-size:36px;display:block}
+.fitem.drop-ok{background:#e2f6ea;border-color:#1fa45a}
+.ctx{position:fixed;z-index:50;background:#fff;border:1px solid #d5dbe4;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;min-width:190px;display:none;font-size:14px;color:#152238}
+.ctx.on{display:block}
+.ctx button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:6px;font-weight:600}
+.ctx button:hover{background:#eaf1fd}
+.ctx hr{border:0;border-top:1px solid #e3e8ef;margin:4px 0}
+
+/* ---- dialogue enregistrer sous ---- */
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;place-items:center;z-index:60;padding:16px}
+.modal.on{display:grid}
+.dlg{background:#f6f8fb;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5);width:min(680px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;color:#152238}
+.dlg-head{padding:12px 16px;font-weight:800;background:#fff;border-bottom:1px solid #e3e8ef;display:flex;align-items:center}
+.dlg-head .sp{flex:1}
+.dlg-body{display:flex;min-height:280px}
+.dlg-nav{width:220px;border-right:1px solid #e3e8ef;background:#f0f3f8;padding:8px;overflow:auto;font-size:13px}
+.dlg-nav .nitem{padding:5px 8px;border-radius:8px;cursor:pointer;font-weight:600}
+.dlg-nav .nitem:hover{background:#e2e9f3}
+.dlg-nav .nitem.cur{background:#d3e3fd;color:#174ea6}
+.dlg-main{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dlg-main label{font-size:13px;font-weight:800}
+.dlg-main input,.dlg-main select{border:1px solid #c3ccd7;border-radius:8px;padding:9px 10px;font:inherit;background:#fff;color:#152238}
+.dlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;background:#fff;border-top:1px solid #e3e8ef}
+.btn-w{border:1px solid #c3ccd7;background:#fff;border-radius:8px;padding:9px 18px;font-weight:700}
+.btn-w.primary{background:#2368d8;border-color:#2368d8;color:#fff}
+.btn-w:hover{filter:brightness(.95)}
+
+/* ---- niveau 8 checklist / niveau 10 récap ---- */
+.checklist{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checklist li{display:flex;gap:10px;align-items:center;background:var(--chrome2);border-radius:12px;padding:10px 14px;font-weight:700;border:2px solid var(--line)}
+.checklist li.ok{border-color:var(--green);background:light-dark(#e2f6ea,#123a26)}
+.checklist .box{font-size:20px}
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.vcard{background:var(--chrome2);border:2px solid var(--line);border-radius:16px;padding:14px}
+.vcard b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;margin-bottom:4px}
+.vcard .vico{font-size:26px}
+.big-score{font:800 clamp(40px,8vw,64px) "Baloo 2",sans-serif;color:var(--sun);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.center{text-align:center}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- ============ ACCUEIL ============ -->
+  <div id="screen-home">
+    <div class="top">
+      <div>
+        <h1>🏠 Maison des dossiers</h1>
+      </div>
+      <div>
+        <p>Apprends à explorer les <b>fichiers</b> et les <b>dossiers</b> de l'ordinateur,
+        comme si tu visitais une maison : les pièces, les armoires, les tiroirs…</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="theme-btn" type="button">🌙 Sombre</button>
+        <span class="score-chip" id="home-score">⭐ 0</span>
+      </div>
+    </div>
+    <div class="grid" id="level-grid"></div>
+    <div class="foot">
+      <span>💡 Astuce : sur un ordinateur, on dit <b>dossier</b> (📁) et <b>fichier</b> (📄). « Farde » et « feuille », c'est l'analogie de la maison pour bien comprendre.</span>
+    </div>
+  </div>
+
+  <!-- ============ ECRAN NIVEAU ============ -->
+  <div id="screen-level" style="display:none">
+    <div class="level-head">
+      <button class="btn ghost" id="back-btn" type="button">← Menu</button>
+      <h2 id="lvl-title"></h2>
+      <span class="hint" id="lvl-hint"></span>
+      <span class="score-chip" id="lvl-score">⭐ 0</span>
+    </div>
+    <div class="stage" id="lvl-stage"></div>
+  </div>
+</div>
+
+<!-- ============ BUREAU WINDOWS 11 (niveaux 6-9) ============ -->
+<div id="desktop" class="desktop">
+  <div class="desk-icons" id="desk-icons"></div>
+
+  <!-- fenêtre explorateur -->
+  <div class="win" id="win-explorer" style="left:6%;top:5%;width:88%;height:82%">
+    <div class="win-title"><span>📁</span><span id="win-explorer-title">Explorateur de fichiers</span><span class="sp"></span><button class="win-x" data-close="win-explorer" type="button">✖</button></div>
+    <div class="ribbon" id="ribbon">
+      <button type="button" data-act="new-folder">📁+ Nouveau dossier</button>
+      <button type="button" data-act="rename">✏️ Renommer</button>
+      <button type="button" data-act="delete">🗑️ Supprimer</button>
+      <span class="muted" style="font-size:12px;align-self:center" id="ribbon-hint">Clic droit sur un élément pour plus d'actions</span>
+    </div>
+    <div class="ex-body">
+      <div class="navpane" id="navpane"></div>
+      <div class="mainpane">
+        <div class="addrbar" id="addrbar"></div>
+        <div class="gridpane" id="gridpane"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- fenêtre bloc-notes (niveau 9) -->
+  <div class="win" id="win-notepad" style="left:18%;top:12%;width:64%;height:70%">
+    <div class="win-title"><span>📝</span><span>Bloc-notes — sans titre</span><span class="sp"></span><button class="win-x" data-close="win-notepad" type="button">✖</button></div>
+    <div class="ribbon">
+      <button type="button" id="np-file-menu">Fichier ▾</button>
+      <span class="muted" style="font-size:12px;align-self:center" id="np-saved-state"></span>
+    </div>
+    <div style="flex:1;padding:12px;background:#fff">
+      <textarea id="np-text" style="width:100%;height:100%;border:0;resize:none;font:16px/1.6 Nunito,sans-serif;color:#152238" placeholder="Écris ton texte ici…"></textarea>
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <button class="tb-btn" id="tb-start" title="Démarrer">🪟</button>
+    <button class="tb-btn" id="tb-explorer" title="Explorateur de fichiers">📁</button>
+    <button class="tb-btn" id="tb-notepad" title="Bloc-notes">📝</button>
+    <div class="tb-clock" id="clock"></div>
+  </div>
+</div>
+
+<!-- menu contextuel -->
+<div class="ctx" id="ctx"></div>
+
+<!-- dialogue Enregistrer sous -->
+<div class="modal" id="modal-save">
+  <div class="dlg">
+    <div class="dlg-head"><span>💾 Enregistrer sous…</span><span class="sp"></span><button class="win-x" id="dlg-close" type="button">✖</button></div>
+    <div class="dlg-body">
+      <div class="dlg-nav" id="dlg-nav"></div>
+      <div class="dlg-main">
+        <label for="dlg-name">Nom du fichier :</label>
+        <input id="dlg-name" type="text" value="mon-texte" autocomplete="off">
+        <label for="dlg-type">Type de fichier :</label>
+        <select id="dlg-type">
+          <option value="txt">Fichier texte (*.txt)</option>
+          <option value="pdf">Document PDF (*.pdf)</option>
+          <option value="docx">Document Word (*.docx)</option>
+        </select>
+        <button class="btn-w" id="dlg-new-folder" type="button">📁+ Nouveau dossier ici</button>
+        <span class="muted" style="font-size:13px" id="dlg-path"></span>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn-w" id="dlg-cancel" type="button">Annuler</button>
+      <button class="btn-w primary" id="dlg-save" type="button">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= ETAT GLOBAL ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const state = {
+  stars: {},          // niveau -> 1..3
+  score: 0,
+  mysteryBonus: false,
+  revealed: false,
+  theme: "light"
+};
+function addScore(n){ state.score = Math.max(0, state.score + n); renderScore(); }
+function renderScore(){
+  $("#home-score").textContent = "⭐ " + state.score;
+  $("#lvl-score").textContent = "⭐ " + state.score;
+}
+function starsFor(lvl){ return state.stars[lvl] || 0; }
+function setStars(lvl, n){ state.stars[lvl] = Math.max(starsFor(lvl), n); renderHome(); renderScore(); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ================= THEME ================= */
+function applyTheme(){
+  document.documentElement.dataset.theme = state.theme;
+  $("#theme-btn").textContent = state.theme === "light" ? "🌙 Sombre" : "☀️ Clair";
+}
+$("#theme-btn").addEventListener("click", () => {
+  state.theme = state.theme === "light" ? "dark" : "light";
+  applyTheme();
+});
+
+/* ================= NAVIGATION ================= */
+function showHome(){
+  $("#screen-home").style.display = "";
+  $("#screen-level").style.display = "none";
+  $("#desktop").classList.remove("on");
+  renderHome();
+}
+function showLevel(n){
+  $("#screen-home").style.display = "none";
+  $("#screen-level").style.display = "";
+  $("#desktop").classList.remove("on");
+  const L = LEVELS[n];
+  $("#lvl-title").textContent = L.icon + " " + L.title;
+  $("#lvl-hint").textContent = L.hint;
+  const st = $("#lvl-stage");
+  st.innerHTML = "";
+  L.render(st, () => showLevel(n));
+  renderScore();
+}
+$("#back-btn").addEventListener("click", showHome);
+
+/* ================= ACCUEIL ================= */
+const LEVELS = {};
+function renderHome(){
+  const g = $("#level-grid");
+  g.innerHTML = "";
+  Object.keys(LEVELS).map(Number).sort((a,b)=>a-b).forEach(n => {
+    const L = LEVELS[n];
+    const b = document.createElement("button");
+    b.className = "lvl" + (starsFor(n) ? " done" : "");
+    b.innerHTML = `<span class="num">${n}</span><span class="ico">${L.icon}</span>
+      <h3>${esc(L.title)}</h3><p>${esc(L.desc)}</p>
+      <span class="stars">${"★".repeat(starsFor(n))}<span class="off">${"★".repeat(3-starsFor(n))}</span></span>`;
+    b.addEventListener("click", () => showLevel(n));
+    g.appendChild(b);
+  });
+}
+</script>
+<script>
+"use strict";
+/* ================= NIVEAU 1 : farde ou feuille ================= */
+LEVELS[1] = {
+  icon: "📁", title: "Farde ou feuille ?", desc: "Dossier = farde, fichier = feuille",
+  hint: "Classe chaque icône : est-ce un DOSSIER (farde 📁) ou un FICHIER (feuille 📄) ?",
+  render(stage){
+    const items = [
+      {ico:"📁", good:"dossier"}, {ico:"📄", good:"fichier"}, {ico:"🖼️", good:"fichier"},
+      {ico:"📂", good:"dossier"}, {ico:"🎵", good:"fichier"}, {ico:"📝", good:"fichier"},
+      {ico:"🗂️", good:"dossier"}, {ico:"🎬", good:"fichier"}
+    ];
+    let idx = 0, mistakes = 0;
+    stage.innerHTML = `
+      <div class="mission">🎯 Mission : clique d'abord sur une icône, puis sur « 📁 Dossier (farde) » ou « 📄 Fichier (feuille) ».</div>
+      <div class="cards" id="n1-cards"></div>
+      <div class="chips" style="justify-content:center">
+        <button class="chip" data-cat="dossier" type="button">📁 Dossier (farde)</button>
+        <button class="chip" data-cat="fichier" type="button">📄 Fichier (feuille)</button>
+      </div>
+      <div class="muted center" id="n1-count"></div>
+      <div class="feedback" id="n1-fb"></div>
+      <div class="next-row"><button class="btn green" id="n1-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+    const cards = $("#n1-cards"), fb = $("#n1-fb"), cnt = $("#n1-count");
+    let selected = null;
+    function draw(){
+      cards.innerHTML = "";
+      items.forEach((it, i) => {
+        const b = document.createElement("button");
+        b.className = "pick" + (i === selected ? " sel" : "") + (it.done ? " good" : "");
+        b.innerHTML = `<span class="big">${it.ico}</span>`;
+        b.disabled = !!it.done;
+        b.addEventListener("click", () => { selected = (selected === i ? null : i); draw(); });
+        cards.appendChild(b);
+      });
+      cnt.textContent = `Encore ${items.filter(i => !i.done).length} à classer sur ${items.length}`;
+    }
+    $$(".chip").forEach(ch => ch.addEventListener("click", () => {
+      if (selected === null || items[selected].done) return;
+      const it = items[selected];
+      it.done = true;
+      const ok = it.good === ch.dataset.cat;
+      if (!ok) mistakes++;
+      fb.className = "feedback " + (ok ? "ok" : "ko");
+      fb.textContent = ok
+        ? `${it.ico} Juste ! ${it.good === "dossier" ? "Un dossier (farde) peut contenir d'autres dossiers et des fichiers." : "Un fichier (feuille), c'est le contenu : texte, image, musique…"}`
+        : `${it.ico} Presque ! C'est un ${it.good === "dossier" ? "dossier 📁 (farde)" : "fichier 📄 (feuille)"}.`;
+      selected = null;
+      draw();
+      if (items.every(i => i.done)){
+        setStars(1, mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
+        addScore(mistakes === 0 ? 10 : 5);
+        fb.className = "feedback ok";
+        fb.textContent = "🎉 Bravo ! Rappel : sur l'ordinateur, on dit vraiment DOSSIER et FICHIER. Farde et feuille, c'était l'analogie de la maison.";
+        $("#n1-next").style.display = "";
+      }
+    }));
+    $("#n1-next").addEventListener("click", () => showLevel(2));
+    draw();
+  }
+};
+
+/* ================= NIVEAU 2 : l'extension ================= */
+LEVELS[2] = {
+  icon: "🏷️", title: "L'extension, l'étiquette du fichier", desc: "nom . extension",
+  hint: "Un fichier s'appelle par exemple « photo_chien.jpg ». Clique sur la bonne partie du nom.",
+  render(stage){
+    const qs = [
+      {name:["photo_chien", ".", "jpg"], ask:"Clique sur l'EXTENSION de « photo_chien.jpg » (elle dit quel type de fichier c'est).", target:2, label:".jpg"},
+      {name:["rapport", ".", "pdf"], ask:"Clique sur le NOM de « rapport.pdf » (la partie qu'on peut changer).", target:0, label:"rapport"},
+      {name:["Documents"], ask:"« Documents » est un dossier. Où est son extension ?", target:-1, label:"Il n'y en a pas !", qcm:true}
+    ];
+    let qi = 0, mistakes = 0;
+    stage.innerHTML = `
+      <div class="mission" id="n2-ask"></div>
+      <div class="fname" id="n2-name"></div>
+      <div class="legend"><span>🟦 nom du fichier</span><span>⚪ le point « . »</span><span>🟨 extension = type du fichier</span></div>
+      <div class="chips" id="n2-qcm" style="justify-content:center;display:none">
+        <button class="chip" data-v="0" type="button">.txt</button>
+        <button class="chip" data-v="1" type="button">.pdf</button>
+        <button class="chip" data-v="2" type="button">Il n'y en a pas : c'est un dossier ! 📁</button>
+      </div>
+      <div class="feedback" id="n2-fb"></div>
+      <div class="next-row"><button class="btn green" id="n2-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+    const ask = $("#n2-ask"), name = $("#n2-name"), fb = $("#n2-fb"), qcm = $("#n2-qcm");
+    function draw(){
+      const q = qs[qi];
+      ask.textContent = "❓ " + q.ask;
+      name.innerHTML = "";
+      q.name.forEach((p, i) => {
+        const s = document.createElement("span");
+        if (q.name.length > 1 && i < q.name.length){
+          s.className = "part"; s.textContent = p;
+          s.addEventListener("click", () => pick(i, s));
+        } else {
+          s.textContent = p;
+          if (q.name.length === 1){ s.className = "part"; s.addEventListener("click", () => pick(0, s)); }
+        }
+        name.appendChild(s);
+      });
+      qcm.style.display = q.qcm ? "flex" : "none";
+    }
+    function done(){
+      fb.className = "feedback ok";
+      if (qi < qs.length - 1){
+        qi++;
+        fb.textContent = qs[qi-1].target === -1
+          ? "Exact ! Un 📁 dossier a juste un nom, jamais d'extension. Seuls les fichiers ont une extension."
+          : "Exact ! L'extension, ce sont les lettres après le point : elles indiquent le type du fichier.";
+        draw();
+      } else {
+        setStars(2, mistakes === 0 ? 3 : mistakes <= 1 ? 2 : 1);
+        addScore(mistakes === 0 ? 10 : 5);
+        fb.textContent = "🎉 Bravo ! « nom.extension » — ex. devoirs.docx, chat.png, musique.mp3. Et un dossier ? Juste un nom, comme « Documents ».";
+        $("#n2-next").style.display = "";
+      }
+    }
+    function pick(i, el){
+      const q = qs[qi];
+      if (q.target === -1){ el.classList.add(i === 0 ? "ok" : "no"); return; }
+      if (i === q.target){ el.classList.add("ok"); done(); }
+      else { mistakes++; el.classList.add("no"); setTimeout(() => el.classList.remove("no"), 400); }
+    }
+    $$("#n2-qcm .chip").forEach(c => c.addEventListener("click", () => {
+      const ok = Number(c.dataset.v) === 2;
+      if (!ok) mistakes++;
+      $$("#n2-qcm .chip").forEach(x => x.classList.remove("good","bad"));
+      c.classList.add(ok ? "good" : "bad");
+      if (ok) setTimeout(done, 350);
+    }));
+    $("#n2-next").addEventListener("click", () => showLevel(3));
+    draw();
+  }
+};
+
+/* ================= NIVEAU 3 : tri des extensions (mode mystère) ================= */
+LEVELS[3] = {
+  icon: "🕵️", title: "Le grand tri des extensions", desc: "Classe les extensions, même sans icône !",
+  hint: "Classe chaque extension dans sa catégorie. Mode mystère : les icônes sont cachées (❓) — réussir sans les voir rapporte le DOUBLE des points !",
+  render(stage){
+    const cats = [
+      {id:"doc", name:"📑 Documents", exts:["txt","docx","pdf","odt","csv"]},
+      {id:"img", name:"🖼️ Images", exts:["jpg","png","gif","svg"]},
+      {id:"aud", name:"🎵 Audio", exts:["mp3","wav"]},
+      {id:"vid", name:"🎬 Vidéo", exts:["mp4","avi","mov"]},
+      {id:"oth", name:"📦 Autres", exts:["zip","exe"]}
+    ];
+    const icoMap = {txt:"📝",docx:"📘",pdf:"📕",odt:"📄",csv:"📊",jpg:"🖼️",png:"🖼️",gif:"🖼️",svg:"🖼️",mp3:"🎵",wav:"🎵",mp4:"🎬",avi:"🎬",mov:"🎬",zip:"📦",exe:"⚙️"};
+    let files = [];
+    cats.forEach(c => c.exts.forEach(e => files.push({ext:e, cat:c.id, placed:false})));
+    files.sort(() => Math.random() - .5);
+    let sel = null, mistakes = 0;
+    stage.innerHTML = `
+      <div class="mystery">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
+      Classe-les tous SANS voir les icônes → <b>score doublé (×2)</b> !
+      <button class="btn sun" id="n3-reveal" type="button" style="margin-left:10px">👀 Révéler les icônes</button></div>
+      <div class="mission">🎯 Mission : clique sur une extension, puis sur sa catégorie (Documents, Images, Audio, Vidéo ou Autres).</div>
+      <div class="sort-wrap">
+        <div>
+          <h3 style="margin-bottom:8px">Fichiers à classer</h3>
+          <div class="file-bank" id="n3-bank"></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px">Catégories (dossiers)</h3>
+          <div class="cats" id="n3-cats"></div>
+        </div>
+      </div>
+      <div class="feedback" id="n3-fb"></div>
+      <div class="next-row"><button class="btn green" id="n3-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+    const bank = $("#n3-bank"), catsEl = $("#n3-cats"), fb = $("#n3-fb");
+    function draw(){
+      bank.innerHTML = "";
+      files.forEach((f, i) => {
+        if (f.placed) return;
+        const b = document.createElement("button");
+        b.className = "ext-card" + (sel === i ? " sel" : "");
+        b.innerHTML = `<span class="eico">${state.revealed ? icoMap[f.ext] : "❓"}</span><span>.${f.ext}</span>`;
+        b.addEventListener("click", () => { sel = (sel === i ? null : i); draw(); });
+        bank.appendChild(b);
+      });
+      if (!files.some(f => !f.placed)) bank.innerHTML = `<span class="muted">Tout est classé ! 🎉</span>`;
+      catsEl.innerHTML = "";
+      cats.forEach(c => {
+        const d = document.createElement("div");
+        d.className = "cat"; d.dataset.cat = c.id;
+        const placed = files.filter(f => f.placed && f.cat === c.id);
+        d.innerHTML = `<h4>${c.name}</h4>` + (placed.length
+          ? placed.map(f => `<div class="ext-card"><span class="eico">${state.revealed ? icoMap[f.ext] : "❓"}</span><span>.${f.ext}</span></div>`).join("")
+          : `<div class="drop-hint">dépose ici</div>`);
+        d.addEventListener("click", () => {
+          if (sel === null) return;
+          const f = files[sel];
+          f.placed = true;
+          const ok = f.cat === c.id;
+          if (!ok) mistakes++;
+          fb.className = "feedback " + (ok ? "ok" : "ko");
+          fb.textContent = ok ? `✅ .${f.ext} → ${c.name}` : `❌ .${f.ext} n'est pas dans « ${c.name} »… essaie une autre catégorie !`;
+          sel = null;
+          draw();
+          if (files.every(f => f.placed)) finish();
+        });
+        catsEl.appendChild(d);
+      });
+    }
+    function finish(){
+      const bonus = !state.revealed && mistakes === 0;
+      if (bonus){ state.mysteryBonus = true; addScore(40); } else addScore(20);
+      setStars(3, mistakes === 0 ? 3 : mistakes <= 3 ? 2 : 1);
+      fb.className = "feedback ok";
+      fb.innerHTML = bonus
+        ? `🤯 INCROYABLE ! Tu as tout classé SANS voir les icônes → <b>score ×2</b> (+40 ⭐) !<br>Les vraies extensions : .txt .docx .pdf .odt .csv = documents · .jpg .png .gif .svg = images · .mp3 .wav = audio · .mp4 .avi .mov = vidéo · .zip .exe = autres.`
+        : `🎉 Bien joué ! ${mistakes === 0 ? "Sans aucune erreur !" : mistakes + " erreur(s)."} ${state.revealed ? "(tu as utilisé les icônes, c'est très bien aussi !)" : ""}`;
+      $("#n3-next").style.display = "";
+    }
+    $("#n3-reveal").addEventListener("click", () => { state.revealed = true; $("#n3-reveal").disabled = true; draw(); });
+    $("#n3-next").addEventListener("click", () => showLevel(4));
+    draw();
+  }
+};
+
+/* ================= NIVEAU 4 : la maison de l'ordinateur ================= */
+LEVELS[4] = {
+  icon: "🏠", title: "La maison de l'ordinateur", desc: "Pièce = dossier, armoire = sous-dossier",
+  hint: "Clique sur chaque étage de la maison pour découvrir à quoi il correspond dans l'ordinateur.",
+  render(stage){
+    const floors = [
+      {ico:"🛏️", name:"Les chambres (étage)", desc:"Dans l'ordinateur : un dossier, par ex. « Documents ». Chaque chambre a son nom."},
+      {ico:"🍳", name:"La cuisine (rez-de-chaussée)", desc:"Un autre dossier, par ex. « Images ». Les pièces = les DOSSIERS de premier niveau."},
+      {ico:"🗄️", name:"L'armoire dans la cuisine", desc:"À l'intérieur d'une pièce, il y a une armoire = un SOUS-DOSSIER."},
+      {ico:"🧰", name:"Le tiroir de l'armoire", desc:"Encore plus profond : un sous-sous-dossier. Dans le tiroir, les feuilles = les FICHIERS."}
+    ];
+    let found = 0, mistakes = 0;
+    stage.innerHTML = `
+      <div class="mission">🎯 Mission : visite les 4 endroits de la maison en cliquant dessus (de haut en bas).</div>
+      <div class="house" id="n4-house"></div>
+      <div class="house-info" id="n4-info">Clique sur le toit de la maison… euh, sur le grenier ! 🏠</div>
+      <div class="feedback" id="n4-fb"></div>
+      <div class="next-row"><button class="btn green" id="n4-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+    const house = $("#n4-house"), info = $("#n4-info"), fb = $("#n4-fb");
+    floors.forEach((f, i) => {
+      const b = document.createElement("button");
+      b.className = "floor"; b.type = "button";
+      b.innerHTML = `<span class="fico">${f.ico}</span><span><span class="fname2">${f.name}</span><br><span class="fdesc">${f.desc}</span></span>`;
+      b.addEventListener("click", () => {
+        if (b.classList.contains("found")) return;
+        b.classList.add("found"); found++;
+        info.innerHTML = `<b>${f.ico} ${f.name}</b> — ${f.desc}`;
+        if (found === floors.length){
+          setStars(4, 3); addScore(10);
+          fb.className = "feedback ok";
+          fb.textContent = "🎉 Tu as compris l'analogie ! Maison = ordinateur · pièce = dossier · armoire/tiroir = sous-dossiers · feuilles = fichiers. Cette organisation s'appelle l'ARBORESCENCE (ça ressemble à un arbre 🌳).";
+          $("#n4-next").style.display = "";
+        }
+      });
+      house.appendChild(b);
+    });
+    $("#n4-next").addEventListener("click", () => showLevel(5));
+  }
+};
+
+/* ================= NIVEAU 5 : trouve la fourchette ================= */
+LEVELS[5] = {
+  icon: "🍴", title: "Trouve la fourchette !", desc: "Navigue dans l'arborescence",
+  hint: "Quelqu'un entre dans la maison et cherche une fourchette. Clique sur les dossiers pour les ouvrir, le fil d'Ariane en haut montre où tu es.",
+  render(stage){
+    const tree = {name:"🏠 Maison", children:[
+      {name:"🛏️ Chambre", children:[{name:"🗄️ Armoire", children:[{name:"👕 Pli de vêtements"}]}]},
+      {name:"🍳 Cuisine", children:[
+        {name:"🗄️ Buffet", children:[
+          {name:"🍽️ Tiroir des assiettes"},
+          {name:"🍴 Tiroir des couverts", children:[{name:"🍴 FOURCHETTE !", win:true}]}
+        ]},
+        {name:"🧊 Frigo", children:[{name:"🥛 Lait"}]}
+      ]},
+      {name:"🛋️ Salon", children:[{name:"📺 Télévision"}]}
+    ]};
+    let path = [tree.name], won = false;
+    stage.innerHTML = `
+      <div class="mission">🎯 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
+      <div class="crumbs" id="n5-crumbs"></div>
+      <div class="tree" id="n5-tree"></div>
+      <div class="feedback" id="n5-fb"></div>
+      <div class="next-row"><button class="btn green" id="n5-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+    const crumbs = $("#n5-crumbs"), treeEl = $("#n5-tree"), fb = $("#n5-fb");
+    function drawCrumbs(){ crumbs.innerHTML = path.map((p,i) => `<span class="${i===path.length-1?"cur":""}">${esc(p)}</span>`).join('<span class="sep">›</span>'); }
+    function drawNode(node, container, prefix){
+      prefix = prefix || [];
+      const here = prefix.concat(node.name);
+      const wrap = document.createElement("div"); wrap.className = "tnode";
+      const b = document.createElement("button"); b.className = "tbtn"; b.type = "button";
+      const isFolder = !!node.children;
+      b.innerHTML = `<span>${isFolder ? "📁" : "📄"}</span><span>${esc(node.name)}</span>`;
+      const kids = document.createElement("div"); kids.className = "tkids"; kids.style.display = "none";
+      b.addEventListener("click", () => {
+        if (node.win){
+          won = true; setStars(5,3); addScore(10);
+          fb.className = "feedback ok";
+          fb.textContent = "🍴 Trouvée ! Le chemin était : " + here.join(" › ") + ". Dans l'ordinateur, ce chemin s'appelle l'ADRESSE du fichier. Grâce aux dossiers de base, on trouve (presque) tout, tout seul !";
+          $("#n5-next").style.display = "";
+          return;
+        }
+        if (isFolder){
+          const open = kids.style.display !== "none";
+          kids.style.display = open ? "none" : "";
+          b.classList.toggle("open", !open);
+          path = here;
+          drawCrumbs();
+        }
+      });
+      wrap.appendChild(b);
+      if (isFolder){ (node.children||[]).forEach(c => drawNode(c, kids, here)); wrap.appendChild(kids); }
+      container.appendChild(wrap);
+    }
+    drawNode(tree, treeEl);
+    drawCrumbs();
+    $("#n5-next").addEventListener("click", () => showLevel(6));
+  }
+};
+</script>
+<script>
+"use strict";
+/* ================= SIMULATEUR WINDOWS 11 ================= */
+function F(name, ext, extra){ return Object.assign({name, type:"file", ext, children:null}, extra||{}); }
+function D(name, children, extra){ return Object.assign({name, type:"folder", children:children||[], children}, extra||{}); }
+const EXT_ICON = {txt:"📝",docx:"📘",pdf:"📕",jpg:"🖼️",png:"🖼️",gif:"🖼️",svg:"🖼️",mp3:"🎵",wav:"🎵",mp4:"🎬",avi:"🎬",mov:"🎬",zip:"📦",exe:"⚙️"};
+function fileIcon(n){ return n.type === "folder" ? "📁" : (EXT_ICON[n.ext] || "📄"); }
+
+const SIM = {
+  pc: null,           // racine "Ce PC"
+  corbeille: D("Corbeille", []),
+  path: [],           // tableau de nodes depuis pc ; [] = Ce PC ; "corbeille" spécial géré par flag
+  inTrash: false,
+  sel: null,          // node sélectionné
+  dragNode: null,
+  mission: null,      // {text, check()}
+  level: null
+};
+function buildPC(){
+  SIM.pc = D("Ce PC", [
+    D("Bureau", []),
+    D("Téléchargements", []),
+    D("Documents", []),
+    D("Images", []),
+    D("Musique", []),
+    D("Vidéos", [])
+  ]);
+  SIM.corbeille = D("Corbeille", []);
+}
+function curFolder(){
+  if (SIM.inTrash) return SIM.corbeille;
+  return SIM.path.reduce((n, c) => n.children.find(x => x === c), SIM.pc);
+}
+function parentOf(node){
+  if (node === SIM.pc || node === SIM.corbeille) return null;
+  const all = [SIM.pc, SIM.corbeille];
+  const walk = n => { if (n.children && n.children.includes(node)) return n; if (n.children){ for (const c of n.children){ const r = walk(c); if (r) return r; } } return null; };
+  return walk(SIM.pc) || walk(SIM.corbeille);
+}
+function findIn(root, name){ let res = null; const walk = n => { if (n.name === name && n !== root) res = res || n; (n.children||[]).forEach(walk); }; walk(root); return res; }
+function moveNode(node, dest){
+  const p = parentOf(node);
+  if (p) p.children = p.children.filter(c => c !== node);
+  dest.children.push(node);
+}
+
+/* ---------- rendu ---------- */
+function renderDesktop(){
+  renderDeskIcons(); renderNav(); renderAddr(); renderGrid(); renderMissionBar();
+}
+function renderDeskIcons(){
+  const el = $("#desk-icons");
+  el.innerHTML = "";
+  [["💻","Ce PC", () => { SIM.inTrash = false; SIM.path = []; renderDesktop(); }],
+   ["🗑️","Corbeille", () => { SIM.inTrash = true; SIM.sel = null; renderDesktop(); }]
+  ].forEach(([ico, label, fn]) => {
+    const b = document.createElement("button");
+    b.className = "desk-ico"; b.type = "button";
+    b.innerHTML = `<span class="di">${ico}</span>${label}`;
+    b.addEventListener("dblclick", fn);
+    b.addEventListener("click", () => { $$(".desk-ico").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); });
+    el.appendChild(b);
+  });
+}
+function renderMissionBar(){
+  let bar = $("#mission-bar");
+  if (!bar){
+    bar = document.createElement("div");
+    bar.id = "mission-bar";
+    bar.style.cssText = "position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:#fff8e1;border:2px dashed #ffc93c;border-radius:14px;padding:8px 18px;font-weight:800;color:#152238;max-width:80%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+    $("#desktop").appendChild(bar);
+  }
+  bar.innerHTML = SIM.mission ? "🎯 " + SIM.mission.text : "";
+}
+function renderNav(){
+  const nav = $("#navpane");
+  nav.innerHTML = "";
+  const mk = (node, depth, isTrash) => {
+    const d = document.createElement("div");
+    d.className = "nitem" + ((!isTrash && !SIM.inTrash && SIM.path[SIM.path.length-1] === node && SIM.path.length) || (isTrash && SIM.inTrash) ? " cur" : "");
+    d.innerHTML = `<span>${isTrash ? "🗑️" : fileIcon(node)}</span><span>${esc(node.name)}</span>`;
+    d.addEventListener("click", () => { SIM.inTrash = !!isTrash; SIM.path = []; if (!isTrash){ let p = []; let n = node; while (n !== SIM.pc){ p.unshift(n); n = parentOf(n); } SIM.path = p; if (SIM.onFolderClick) SIM.onFolderClick(node); } SIM.sel = null; renderDesktop(); });
+    d.addEventListener("contextmenu", e => { e.preventDefault(); showCtx(e.clientX, e.clientY, node, true); });
+    d.addEventListener("dragover", e => { if (node.type === "folder"){ e.preventDefault(); d.style.background = "#d3e3fd"; } });
+    d.addEventListener("dragleave", () => d.style.background = "");
+    d.addEventListener("drop", e => { e.preventDefault(); d.style.background = ""; dropOn(node); });
+    const wrap = document.createElement("div");
+    wrap.appendChild(d);
+    const kids = document.createElement("div"); kids.className = "nkids";
+    (node.children||[]).forEach(c => kids.appendChild(mk(c, depth+1, false)));
+    wrap.appendChild(kids);
+    return wrap;
+  };
+  nav.appendChild(mk(SIM.pc, 0, false));
+  nav.appendChild(mk(SIM.corbeille, 0, true));
+}
+function renderAddr(){
+  const bar = $("#addrbar");
+  bar.innerHTML = "";
+  const crumb = (label, fn) => {
+    const b = document.createElement("button");
+    b.className = "crumb"; b.type = "button"; b.textContent = label;
+    b.addEventListener("click", fn);
+    bar.appendChild(b);
+  };
+  crumb("💻 Ce PC", () => { SIM.inTrash = false; SIM.path = []; SIM.sel = null; renderDesktop(); });
+  if (SIM.inTrash){ const s = document.createElement("span"); s.textContent = "›"; bar.appendChild(s); crumb("🗑️ Corbeille", () => {}); return; }
+  SIM.path.forEach((n, i) => {
+    const s = document.createElement("span"); s.textContent = "›"; bar.appendChild(s);
+    crumb(n.name, () => { SIM.path = SIM.path.slice(0, i+1); SIM.sel = null; renderDesktop(); });
+  });
+}
+function renderGrid(){
+  const g = $("#gridpane");
+  g.innerHTML = "";
+  const folder = curFolder();
+  const items = (folder.children||[]).slice().sort((a,b) => (a.type===b.type ? a.name.localeCompare(b.name) : a.type==="folder" ? -1 : 1));
+  if (!items.length){
+    g.innerHTML = `<div class="muted" style="padding:20px">Ce dossier est vide.</div>`;
+  }
+  items.forEach(n => {
+    const b = document.createElement("button");
+    b.className = "fitem" + (SIM.sel === n ? " sel" : "");
+    b.type = "button";
+    b.draggable = true;
+    b.innerHTML = `<span class="fi">${fileIcon(n)}</span><span>${esc(n.name)}${n.type==="file" ? "."+n.ext : ""}</span>`;
+    b.addEventListener("click", () => { SIM.sel = n; renderDesktop(); });
+    b.addEventListener("dblclick", () => {
+      if (n.type === "folder"){ if (SIM.onFolderClick){ SIM.onFolderClick(n); return; } SIM.inTrash = false; SIM.path.push(n); SIM.sel = null; renderDesktop(); }
+    });
+    b.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); SIM.sel = n; showCtx(e.clientX, e.clientY, n, false); });
+    b.addEventListener("dragstart", e => { SIM.dragNode = n; b.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; });
+    b.addEventListener("dragend", () => { SIM.dragNode = null; renderDesktop(); });
+    if (n.type === "folder"){
+      b.addEventListener("dragover", e => { e.preventDefault(); b.classList.add("drop-ok"); e.dataTransfer.dropEffect = "move"; });
+      b.addEventListener("dragleave", () => b.classList.remove("drop-ok"));
+      b.addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); b.classList.remove("drop-ok"); dropOn(n); });
+    }
+    g.appendChild(b);
+  });
+  g.addEventListener("contextmenu", e => {
+    if (e.target === g){ e.preventDefault(); showCtx(e.clientX, e.clientY, null, false); }
+  });
+  g.addEventListener("dragover", e => { e.preventDefault(); });
+  g.addEventListener("drop", e => { e.preventDefault(); if (SIM.dragNode && SIM.inTrash === false){ moveNode(SIM.dragNode, curFolder()); SIM.dragNode = null; SIM.sel = null; afterChange(); } });
+}
+function dropOn(dest){
+  if (!SIM.dragNode || dest.type !== "folder") return;
+  if (SIM.dragNode === dest) return;
+  moveNode(SIM.dragNode, dest);
+  SIM.dragNode = null; SIM.sel = null;
+  afterChange();
+}
+function afterChange(){ renderDesktop(); if (SIM.mission) SIM.mission.check(); }
+
+/* ---------- menu contextuel + ruban ---------- */
+function hideCtx(){ $("#ctx").classList.remove("on"); }
+document.addEventListener("click", hideCtx);
+function showCtx(x, y, node, fromNav){
+  const ctx = $("#ctx");
+  ctx.innerHTML = "";
+  const add = (label, fn, danger) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label;
+    if (danger) b.style.color = "#e2474c";
+    b.addEventListener("click", e => { e.stopPropagation(); hideCtx(); fn(); });
+    ctx.appendChild(b);
+  };
+  if (node && node.type === "folder" && node !== SIM.pc && node !== SIM.corbeille){
+    add("📂 Ouvrir", () => { SIM.inTrash = false; let p = []; let n = node; while (n !== SIM.pc){ p.unshift(n); n = parentOf(n); } SIM.path = p; SIM.sel = null; renderDesktop(); });
+  }
+  if (node && node !== SIM.pc && node !== SIM.corbeille){
+    add("✏️ Renommer", () => renameNode(node));
+    if (SIM.inTrash) add("♻️ Restaurer", () => { const from = node.trashFrom || findIn(SIM.pc, "Bureau"); node.trashFrom = null; moveNode(node, from); afterChange(); });
+    else add("🗑️ Supprimer", () => { node.trashFrom = parentOf(node); moveNode(node, SIM.corbeille); afterChange(); }, true);
+  }
+  if (SIM.inTrash && SIM.corbeille.children.length){
+    add("🧨 Vider la corbeille", () => { SIM.corbeille.children.forEach(c => c.trashFrom = null); SIM.corbeille.children = []; afterChange(); }, true);
+  }
+  if (!node || node.type === "folder"){
+    if (!SIM.inTrash) add("📁+ Nouveau dossier", () => newFolder(curFolder()));
+  }
+  ctx.classList.add("on");
+  const r = ctx.getBoundingClientRect();
+  ctx.style.left = Math.min(x, innerWidth - r.width - 8) + "px";
+  ctx.style.top = Math.min(y, innerHeight - r.height - 8) + "px";
+}
+function newFolder(parent){
+  const base = "Nouveau dossier";
+  let name = base, i = 2;
+  while ((parent.children||[]).some(c => c.name === name)) name = base + " (" + i++ + ")";
+  parent.children.push(D(name, []));
+  afterChange();
+  return name;
+}
+function renameNode(node){
+  const old = node.name;
+  const name = prompt("Nouveau nom :", old);
+  if (name && name.trim() && name.trim() !== old){
+    node.name = name.trim();
+    afterChange();
+  }
+}
+$("#ribbon").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b || !SIM.sel) return;
+  const n = SIM.sel;
+  if (b.dataset.act === "new-folder") newFolder(curFolder());
+  if (b.dataset.act === "rename") renameNode(n);
+  if (b.dataset.act === "delete"){
+    if (SIM.inTrash){ n.trashFrom = null; moveNode(n, findIn(SIM.pc, "Bureau")); }
+    else { n.trashFrom = parentOf(n); moveNode(n, SIM.corbeille); }
+    SIM.sel = null; afterChange();
+  }
+});
+
+/* ---------- fenêtres / barre des tâches ---------- */
+function openWin(id){ $("#"+id).classList.add("on"); }
+$$(".win-x").forEach(b => b.addEventListener("click", () => $("#"+b.dataset.close).classList.remove("on")));
+$("#tb-explorer").addEventListener("click", () => openWin("win-explorer"));
+$("#tb-notepad").addEventListener("click", () => openWin("win-notepad"));
+$("#tb-start").addEventListener("click", () => { openWin("win-explorer"); SIM.inTrash = false; SIM.path = []; renderDesktop(); });
+function tickClock(){ const d = new Date(); $("#clock").innerHTML = d.toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"}) + "<br>" + d.toLocaleDateString("fr-BE"); }
+setInterval(tickClock, 1000); tickClock();
+
+/* ---------- démarrage d'un niveau simulateur ---------- */
+function startSim(level, setup, mission){
+  buildPC();
+  setup();
+  SIM.level = level;
+  SIM.mission = mission;
+  SIM.inTrash = false; SIM.path = []; SIM.sel = null;
+  $("#screen-home").style.display = "none";
+  $("#screen-level").style.display = "";
+  $("#desktop").classList.add("on");
+  $("#lvl-title").textContent = LEVELS[level].icon + " " + LEVELS[level].title;
+  $("#lvl-hint").textContent = LEVELS[level].hint;
+  $("#lvl-stage").innerHTML = "";
+  openWin("win-explorer");
+  renderDesktop();
+  renderScore();
+}
+function simDone(level, stars, pts, msg){
+  setStars(level, stars); addScore(pts);
+  SIM.mission = { text: "✅ " + msg + " — retourne au menu (bouton « ← Menu » en haut) pour continuer.", check(){} };
+  renderMissionBar();
+}
+</script>
+<script>
+"use strict";
+/* ================= NIVEAU 6 : les pièces de base (quiz clic) ================= */
+LEVELS[6] = {
+  icon: "🧭", title: "Les pièces de base de l'ordinateur", desc: "Bureau, Téléchargements, Documents…",
+  hint: "Dans l'explorateur ci-dessous, clique sur le bon dossier pour chaque question.",
+  render(stage){
+    const qs = [
+      {q:"Où ranges-tu une photo (.jpg) ?", a:"Images"},
+      {q:"Où ranges-tu une musique (.mp3) ?", a:"Musique"},
+      {q:"Où ranges-tu un devoir texte (.docx) ?", a:"Documents"},
+      {q:"Où ranges-tu une vidéo (.mp4) ?", a:"Vidéos"},
+      {q:"Un fichier téléchargé sur internet arrive d'abord où ?", a:"Téléchargements"}
+    ];
+    let qi = 0, mistakes = 0;
+    startSim(6, () => {}, {
+      text: "❓ " + qs[0].q,
+      check(){}
+    });
+    SIM.onFolderClick = node => {
+      if (node === SIM.pc || node === SIM.corbeille || node.type !== "folder") return;
+      const cur = qs[qi];
+      if (node.name === cur.a){
+        addScore(4);
+        qi++;
+        if (qi < qs.length){
+          SIM.mission.text = "✅ " + cur.a + " ! Question suivante : " + qs[qi].q;
+          renderMissionBar();
+        } else {
+          simDone(6, mistakes === 0 ? 3 : 2, 10, "Tu connais les dossiers de base ! Bureau 🖥️ (presque vide), Téléchargements ⬇️ (à vider), Documents 📑, Images 🖼️, Musique 🎵, Vidéos 🎬.");
+          $("#back-btn").onclick = () => showHome();
+        }
+      } else {
+        mistakes++;
+        SIM.mission.text = "❌ « " + node.name + " » n'est pas le bon endroit. Réessaie : " + cur.q;
+        renderMissionBar();
+      }
+    };
+  }
+};
+
+/* ================= NIVEAU 7 : range le bazar ================= */
+LEVELS[7] = {
+  icon: "🧹", title: "Range le bazar !", desc: "Glisse les fichiers dans les bons dossiers",
+  hint: "Des fichiers traînent sur le Bureau et dans Téléchargements. Glisse chaque fichier (cliquer-glisser) dans le bon dossier.",
+  render(stage){
+    const targets = {
+      "photo_vacances.jpg": "Images", "image_meme.png": "Images",
+      "devoir_maths.docx": "Documents", "facture.pdf": "Documents",
+      "chanson.mp3": "Musique", "video_chat.mp4": "Vidéos"
+    };
+    startSim(7, () => {
+      const bureau = findIn(SIM.pc, "Bureau"), tel = findIn(SIM.pc, "Téléchargements");
+      bureau.children.push(F("photo_vacances","jpg"), F("image_meme","png"), F("devoir_maths","docx"));
+      tel.children.push(F("facture","pdf"), F("chanson","mp3"), F("video_chat","mp4"));
+    }, { text: "", check(){} });
+    function check(){
+      const all = [];
+      const walk = n => { (n.children||[]).forEach(c => { all.push(c); walk(c); }); };
+      walk(SIM.pc);
+      const loose = all.filter(f => f.type === "file" && Object.keys(targets).includes(f.name + "." + f.ext));
+      const ok = loose.length > 0 && loose.every(f => {
+        const p = parentOf(f);
+        return p && p.name === targets[f.name + "." + f.ext];
+      });
+      const remaining = loose.filter(f => !(parentOf(f) && parentOf(f).name === targets[f.name + "." + f.ext])).length;
+      SIM.mission.text = `🎯 Range les ${loose.length} fichiers qui traînent : il en reste ${remaining} mal placé(s). Astuce : le Bureau 🖥️ reste presque vide, et on vide Téléchargements ⬇️ en rangeant ailleurs !`;
+      renderMissionBar();
+      if (ok) simDone(7, 3, 15, "Bureau et Téléchargements sont propres ! Les fichiers sont rangés dans Documents, Images, Musique ou Vidéos.");
+    }
+    SIM.mission.check = check;
+    check();
+  }
+};
+
+/* ================= NIVEAU 8 : créer, renommer, supprimer, corbeille ================= */
+LEVELS[8] = {
+  icon: "🛠️", title: "Crée, renomme, supprime", desc: "Et la corbeille, comme la poubelle de la maison",
+  hint: "Utilise le clic droit (ou le ruban en haut) dans l'explorateur. La corbeille 🗑️ est en bas du volet de gauche.",
+  render(stage){
+    startSim(8, () => {
+      findIn(SIM.pc, "Documents").children.push(F("nouveau","txt"));
+      findIn(SIM.pc, "Bureau").children.push(F("vieux-fichier","txt"));
+    }, { text: "", check(){} });
+    function steps(){
+      const docs = findIn(SIM.pc, "Documents");
+      const mesDev = docs && docs.children.find(c => c.name === "Mes devoirs");
+      const maths = mesDev && mesDev.children.find(c => c.name === "Maths");
+      const renamed = docs && docs.children.some(c => c.name === "devoirs" && c.ext === "txt");
+      const inTrash = SIM.corbeille.children.some(c => c.name === "vieux-fichier");
+      const trashEmpty = SIM.corbeille.children.length === 0;
+      return [
+        {label:"📁 Créer le dossier « Mes devoirs » dans Documents", ok: !!mesDev},
+        {label:"📁 Créer le sous-dossier « Maths » dans « Mes devoirs »", ok: !!maths},
+        {label:"✏️ Renommer « nouveau.txt » en « devoirs.txt » (clic droit > Renommer)", ok: !!renamed},
+        {label:"🗑️ Supprimer « vieux-fichier.txt » (clic droit > Supprimer) → il part à la Corbeille", ok: inTrash || (!findIn(SIM.pc,"vieux-fichier") && trashEmpty)},
+        {label:"🧨 Vider la Corbeille (clic droit dans la Corbeille)", ok: trashEmpty}
+      ];
+    }
+    function check(){
+      const s = steps();
+      SIM.mission.text = "🎯 À faire : " + s.map(x => (x.ok ? "✅" : "⬜") + " " + x.label.replace(/^[^ ]+ /,"")).join("  ·  ");
+      renderMissionBar();
+      if (s.every(x => x.ok)) simDone(8, 3, 20, "Tu sais créer, renommer, supprimer et utiliser la Corbeille — comme la poubelle de la maison ! 🗑️");
+    }
+    SIM.mission.check = check;
+    check();
+  }
+};
+
+/* ================= NIVEAU 9 : enregistrer sous ================= */
+LEVELS[9] = {
+  icon: "💾", title: "Enregistrer sous…", desc: "Depuis le Bloc-notes, choisis le bon dossier",
+  hint: "Ouvre le Bloc-notes (barre des tâches 📝), écris un texte, puis Fichier ▾ > Enregistrer sous…",
+  render(stage){
+    startSim(9, () => {}, { text: "", check(){} });
+    let saved = false, savedNode = null;
+    SIM.onNotepadSave = (node) => { savedNode = node; check(); };
+    function check(){
+      const docs = findIn(SIM.pc, "Documents");
+      const mesTextes = docs && docs.children.find(c => c.name === "Mes textes");
+      const f = mesTextes && mesTextes.children.find(c => c.name === "mon-texte" && c.ext === "txt");
+      SIM.mission.text = "🎯 Mission : dans le Bloc-notes, écris un texte puis Fichier ▾ > « Enregistrer sous… » → choisis Documents, crée le dossier « Mes textes » (bouton 📁+ dans la fenêtre), et enregistre « mon-texte.txt » dedans. Ensuite, modifie le texte et utilise « Enregistrer » (sans « sous ») : il écrase le fichier, sans fenêtre.";
+      renderMissionBar();
+      if (f && (saved || SIM.savedOnce)) simDone(9, 3, 20, "Fichier enregistré au bon endroit ! « Enregistrer sous… » = choisir le dossier + le nom. « Enregistrer » = écraser directement.");
+    }
+    SIM.mission.check = check;
+    $("#np-file-menu").onclick = e => {
+      e.stopPropagation();
+      const ctx = $("#ctx");
+      ctx.innerHTML = "";
+      const mk = (label, fn) => { const b = document.createElement("button"); b.type="button"; b.textContent = label; b.addEventListener("click", ev => { ev.stopPropagation(); hideCtx(); fn(); }); ctx.appendChild(b); };
+      mk("💾 Enregistrer sous…", () => openSaveDlg());
+      mk("💾 Enregistrer" + (saved || SIM.savedOnce ? "" : " (d'abord « Enregistrer sous… »)"), () => {
+        if (!saved && !SIM.savedOnce){ alert("Il faut d'abord faire « Enregistrer sous… » pour choisir où et comment nommer le fichier !"); return; }
+        saved = true; SIM.savedOnce = true;
+        $("#np-saved-state").textContent = "✅ Enregistré dans " + pathOf(savedNode).join(" › ");
+        check();
+      });
+      ctx.classList.add("on");
+      const r = $("#np-file-menu").getBoundingClientRect();
+      ctx.style.left = r.left + "px"; ctx.style.top = (r.bottom + 4) + "px";
+    };
+    check();
+  }
+};
+function pathOf(node){
+  const parts = [];
+  let n = node;
+  while (n && n !== SIM.pc){ parts.unshift(n.name + (n.ext ? "." + n.ext : "")); n = parentOf(n); }
+  return ["Ce PC", ...parts];
+}
+
+/* ---------- dialogue Enregistrer sous ---------- */
+let dlgDest = null; // node dossier destination
+function openSaveDlg(){
+  dlgDest = findIn(SIM.pc, "Documents");
+  $("#dlg-name").value = "mon-texte";
+  $("#modal-save").classList.add("on");
+  renderDlgNav();
+}
+function renderDlgNav(){
+  const nav = $("#dlg-nav");
+  nav.innerHTML = "";
+  const mk = (node, depth) => {
+    const d = document.createElement("div");
+    d.className = "nitem" + (dlgDest === node ? " cur" : "");
+    d.style.paddingLeft = (8 + depth * 14) + "px";
+    d.innerHTML = `<span>${node.type === "folder" ? "📁" : "📄"}</span> <span>${esc(node.name)}</span>`;
+    d.addEventListener("click", () => { if (node.type === "folder"){ dlgDest = node; renderDlgNav(); } });
+    nav.appendChild(d);
+    (node.children||[]).forEach(c => { if (c.type === "folder") mk(c, depth + 1); });
+  };
+  mk(SIM.pc, 0);
+  $("#dlg-path").textContent = "📂 Destination : " + (dlgDest ? pathOf(dlgDest).join(" › ") : "Ce PC");
+}
+$("#dlg-new-folder").addEventListener("click", () => {
+  if (!dlgDest) dlgDest = SIM.pc;
+  const name = prompt("Nom du nouveau dossier (créé dans " + (dlgDest ? dlgDest.name : "Ce PC") + ") :", "Mes textes");
+  if (name && name.trim()){
+    dlgDest.children.push(D(name.trim(), []));
+    dlgDest = dlgDest.children[dlgDest.children.length - 1];
+    renderDlgNav(); renderDesktop();
+  }
+});
+$("#dlg-save").addEventListener("click", () => {
+  const base = ($("#dlg-name").value || "sans-titre").trim().replace(/\.[a-z0-9]+$/i, "");
+  const ext = $("#dlg-type").value;
+  const node = F(base, ext);
+  dlgDest.children.push(node);
+  SIM.savedOnce = true;
+  $("#modal-save").classList.remove("on");
+  $("#np-saved-state").textContent = "💾 Enregistré : " + pathOf(node).join(" › ");
+  $("#win-notepad .win-title span:nth-child(2)").textContent = "📝 " + base + "." + ext + " — Bloc-notes";
+  SIM.sel = node; SIM.inTrash = false;
+  let p = []; let n = dlgDest; while (n !== SIM.pc){ p.unshift(n); n = parentOf(n); } SIM.path = p;
+  renderDesktop();
+  if (SIM.onNotepadSave){ SIM.onNotepadSave(node); }
+  if (SIM.mission) SIM.mission.check();
+});
+$("#dlg-cancel").addEventListener("click", () => $("#modal-save").classList.remove("on"));
+$("#dlg-close").addEventListener("click", () => $("#modal-save").classList.remove("on"));
+
+/* ================= NIVEAU 10 : récapitulatif ================= */
+LEVELS[10] = {
+  icon: "🏆", title: "Bravo, explorateur !", desc: "Le vocabulaire à retenir",
+  hint: "Voici ta carte vocabulaire et ton score final.",
+  render(stage){
+    const vocab = [
+      ["📁","Dossier","La farde : il contient des fichiers et d'autres dossiers."],
+      ["📄","Fichier","La feuille : le contenu (texte, image, musique…)."],
+      ["🌳","Arborescence","L'organisation en arbre des dossiers."],
+      ["🏷️","Extension","Les lettres après le point (.jpg, .mp3…) = le type du fichier."],
+      ["🧭","Chemin / adresse","Le fil d'Ariane : Ce PC › Documents › devoirs.docx."],
+      ["💾","Enregistrer / Enregistrer sous…","« Sous… » = choisir le dossier et le nom ; « Enregistrer » = écraser."],
+      ["✏️","Renommer","Donner un nom clair au fichier ou dossier."],
+      ["🗑️","Corbeille","La poubelle : supprimer, restaurer, vider."],
+      ["📑","Dossiers de base","Bureau, Téléchargements, Documents, Images, Musique, Vidéos."]
+    ];
+    const totalStars = Object.values(state.stars).reduce((a,b)=>a+b,0);
+    stage.innerHTML = `
+      <div class="mission center">🎉 Tu as terminé la Maison des dossiers !</div>
+      <div class="center">
+        <div class="big-score">⭐ ${state.score}</div>
+        <div class="stars" style="font-size:34px">${"★".repeat(totalStars)}<span class="off">${"★".repeat(Math.max(0,30-totalStars))}</span></div>
+        ${state.mysteryBonus ? `<p style="font-weight:800;color:var(--green)">🤯 Bonus mode mystère obtenu : extensions classées sans les icônes, score ×2 !</p>` : ""}
+      </div>
+      <h3 style="margin:18px 0 4px">🗂️ Ta carte vocabulaire</h3>
+      <div class="vocab">${vocab.map(v => `<div class="vcard"><span class="vico">${v[0]}</span><b>${v[1]}</b><span class="muted" style="font-size:14px">${v[2]}</span></div>`).join("")}</div>
+      <div class="feedback ok" style="margin-top:18px">💡 Règle d'or : on ne laisse pas traîner les fichiers sur le Bureau 🖥️ ni dans Téléchargements ⬇️ — on les range dans Documents, Images, Musique ou Vidéos !</div>
+      <div class="next-row"><button class="btn sun" id="n10-home" type="button">🏠 Retour au menu</button></div>`;
+    $("#n10-home").addEventListener("click", showHome);
+  }
+};
+
+/* ================= INIT ================= */
+applyTheme();
+renderHome();
+renderScore();
+showHome();
+</script>
+</body>
+</html>
