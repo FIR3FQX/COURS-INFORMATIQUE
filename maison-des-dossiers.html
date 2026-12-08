@@ -117,12 +117,24 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-top:16px;font-weight:700}
 .err-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:12px 20px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;max-width:min(640px,92vw);text-align:center}
 .err-toast.on{display:block}
-.brief-card{width:min(560px,94vw)}
-.brief-card .dlg-head{font-size:20px;font-weight:900}
-#brief-icon{font-size:54px}
-#brief-learn{font-size:15.5px;color:var(--muted);font-weight:700;margin:6px 0 0}
-#brief-text{font-size:20px;font-weight:600;margin:14px 0 0;line-height:1.5}
-#brief-meta{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;margin-top:16px}
+.sim-side{position:absolute;right:10px;top:64px;width:250px;z-index:4;background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:60%;overflow:auto;box-shadow:0 10px 26px rgba(0,0,0,.28);color:#1e293b}
+.sim-side h3{margin:0 0 10px;font-size:17px;font-weight:900}
+.sim-side ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sim-side li{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:13.5px;line-height:1.35}
+.sim-side li .box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #e7e1d6;display:grid;place-items:center;font-size:12px;background:#fff;color:#fff}
+.sim-side li.ok{color:#15803d}
+.sim-side li.ok .box{background:#15803d;border-color:#15803d}
+#desktop.has-side #win-explorer{left:2%;width:72%}
+#desktop.has-side #win-notepad{left:8%;width:60%}
+.brief-card{width:min(480px,94vw);color:#fffdf2;border:0;overflow:hidden}
+.brief-card .dlg-head{font-size:20px;font-weight:900;background:transparent;color:#fffdf2;border-bottom:1px solid rgba(255,253,242,.25)}
+.brief-card .dlg-body{background:transparent}
+.brief-card .dlg-foot{background:transparent;border-top:1px solid rgba(255,253,242,.25)}
+.brief-card .btn-w.primary{background:#ffd675;border-color:#ffd675;color:#263226}
+#brief-icon{font-size:64px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#brief-learn{font-size:15px;color:#f1f0df;font-weight:700;margin:6px 0 0}
+#brief-text{font-size:19px;font-weight:600;margin:14px 0 0;line-height:1.5;color:#fffdf2}
+#brief-meta{display:inline-block;background:rgba(255,253,242,.18);color:#fffdf2;border:1px solid rgba(255,253,242,.35);border-radius:999px;padding:6px 16px;font-weight:800;font-size:13.5px;margin-top:16px}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -304,12 +316,12 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 
   <!-- fenêtre explorateur -->
   <div class="win" id="win-explorer" style="left:6%;top:5%;width:88%;height:82%">
-    <div class="win-title"><span>📁</span><span id="win-explorer-title">Explorateur de fichiers</span><span class="sp"></span><button class="win-x" data-close="win-explorer" type="button">✖</button></div>
+    <div class="win-title"><span>📁</span><span id="win-explorer-title">Explorateur de fichiers</span><span class="muted" style="font-size:12px;font-style:italic;font-weight:600">— clic droit sur un élément pour plus d'actions</span><span class="sp"></span><button class="win-x" data-close="win-explorer" type="button">✖</button></div>
     <div class="ribbon" id="ribbon">
       <button type="button" data-act="new-folder">📁+ Nouveau dossier</button>
       <button type="button" data-act="rename">✏️ Renommer</button>
       <button type="button" data-act="delete">🗑️ Supprimer</button>
-      <span class="muted" style="font-size:12px;align-self:center" id="ribbon-hint">Clic droit sur un élément pour plus d'actions</span>
+      <button type="button" data-act="restore">♻️ Restaurer</button>
     </div>
     <div class="ex-body">
       <div class="navpane" id="navpane"></div>
@@ -332,6 +344,10 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
     </div>
   </div>
 
+  <aside class="sim-side" id="sim-side" hidden>
+    <h3>Consignes</h3>
+    <ol id="sim-steps"></ol>
+  </aside>
   <div class="taskbar">
     <button class="tb-btn" id="tb-start" title="Démarrer">🪟</button>
     <button class="tb-btn" id="tb-explorer" title="Explorateur de fichiers">📁</button>
@@ -464,10 +480,18 @@ function showLevel(n){
   renderScore();
   window.scrollTo(0, 0);
   const m = st.querySelector(".mission");
-  showBrief(L.icon, "Exercice " + n + "/11 — " + L.title, m ? m.textContent : (L.hint || ""), "Ce que tu vas apprendre : " + L.desc, L.meta);
+  showBrief(n, L.icon, "Exercice " + n + "/11 — " + L.title, m ? m.textContent : (L.hint || ""), "Ce que tu vas apprendre : " + L.desc, L.meta);
 }
 $("#back-btn").addEventListener("click", showHome);
-function showBrief(icon, title, text, learn, meta){
+const BRIEF_THEMES = {
+  1:["#0f766e","#134e4a"], 2:["#b45309","#7c2d12"], 3:["#be123c","#881337"], 4:["#1d4ed8","#1e3a8a"],
+  5:["#a21caf","#701a75"], 6:["#0369a1","#0c4a6e"], 7:["#a16207","#713f12"], 8:["#0891b2","#164e63"],
+  9:["#525252","#171717"], 10:["#15803d","#14532d"], 11:["#7c3aed","#4c1d95"]
+};
+function showBrief(n, icon, title, text, learn, meta){
+  const theme = BRIEF_THEMES[n] || ["#0f766e","#134e4a"];
+  const card = document.querySelector("#brief-overlay .brief-card");
+  card.style.background = "linear-gradient(135deg, " + theme[0] + " 0%, " + theme[1] + " 100%)";
   $("#brief-icon").textContent = icon;
   $("#brief-title").textContent = title;
   $("#brief-learn").textContent = learn || "";
@@ -515,7 +539,7 @@ LEVELS[1] = {
         <button class="cat" data-cat="dossier" type="button">📁 Dossiers <span class="classified" aria-hidden="true"></span></button>
         <button class="cat" data-cat="fichier" type="button">📄 Fichiers <span class="classified" aria-hidden="true"></span></button>
       </div>
-      <div class="muted center" id="n1-count"></div>
+      <div class="center" id="n1-count" style="margin-top:12px"></div>
       <div class="feedback" id="n1-fb" role="status"></div>`;
     const cards = $("#n1-cards"), fb = $("#n1-fb"), cnt = $("#n1-count");
     function select(item){
@@ -527,7 +551,7 @@ LEVELS[1] = {
     }
     function remaining(){
       const count = items.filter(item => !item.done).length;
-      cnt.textContent = `Encore ${count} à classer sur ${items.length}`;
+      cnt.innerHTML = `<span class="score-chip" style="font-size:17px">⏳ Encore ${count} à classer sur ${items.length}</span>`;
       return count;
     }
     function place(item, zone){
@@ -728,6 +752,7 @@ LEVELS[5] = {
             <button class="btn sun" id="n3-reveal" type="button" style="visibility:hidden;font-size:14px;padding:6px 12px;min-height:0;vertical-align:middle">👀 Révéler les icônes</button>
           </h3>
           <div class="file-bank" id="n3-bank"></div>
+          <div class="center" id="n5-count" style="margin-top:10px"></div>
         </div>
         <div>
           <h3 style="margin-bottom:8px">Catégories (dossiers)</h3>
@@ -799,6 +824,9 @@ LEVELS[5] = {
         bank.appendChild(b);
       });
       if (!files.some(f => !f.placed)) bank.innerHTML = `<span class="muted">Tout est classé ! 🎉</span>`;
+      const leftCount = files.filter(f => !f.placed).length;
+      const c5 = $("#n5-count");
+      if (c5) c5.innerHTML = `<span class="score-chip" style="font-size:16px">⏳ Encore ${leftCount} sur ${files.length} à classer</span>`;
       catsEl.innerHTML = "";
       cats.forEach(c => {
         const d = document.createElement("div");
@@ -874,7 +902,7 @@ LEVELS[2] = {
       }
       item.placed = true; placedCount++;
       target.classList.add("good");
-      target.innerHTML = `<span class="tico">${item.left}</span><span class="tname">${item.lname}</span><span class="muted" style="font-size:13px">= ${target.dataset.rname}</span>`;
+      target.innerHTML = `<span class="tico">${item.left}</span><span class="tname">${item.lname}</span><span class="muted" style="font-size:13px">= ${target.dataset.rname} — ${target.dataset.rdesc}</span>`;
       info.innerHTML = `<b>${item.left} ${item.lname}</b> = <b>${target.dataset.rname}</b> (${target.dataset.rdesc})`;
       fb.className = "feedback ok";
       fb.textContent = `✅ ${item.left} ${item.lname} = ${target.dataset.rname} !`;
@@ -1163,7 +1191,7 @@ function selectableIcon(node, button, onClick, onOpen){
   }
 }
 function renderDesktop(){
-  renderDeskIcons(); renderNav(); renderAddr(); renderGrid(); renderMissionBar();
+  renderDeskIcons(); renderNav(); renderAddr(); renderGrid(); renderMissionBar(); renderSide();
 }
 function renderDeskIcons(){
   const icons = $("#desk-icons");
@@ -1180,6 +1208,14 @@ function renderDeskIcons(){
     bindSimDrag(button, file);
     icons.append(button);
   }
+}
+function renderSide(){
+  const side = $("#sim-side");
+  const steps = SIM.mission && SIM.mission.steps;
+  if (!steps || !steps.length){ side.hidden = true; $("#desktop").classList.remove("has-side"); return; }
+  side.hidden = false;
+  $("#desktop").classList.add("has-side");
+  $("#sim-steps").innerHTML = steps.map(st => '<li class="' + (st.ok ? "ok" : "") + '"><span class="box">' + (st.ok ? "✓" : "") + '</span><span>' + esc(st.label) + "</span></li>").join("");
 }
 function renderMissionBar(){
   const bar = $("#mission-bar");
@@ -1282,6 +1318,11 @@ function showCtx(x, y, node){
   }
   if (node && node !== SIM.pc && node !== SIM.corbeille){
     add("✏️ Renommer", () => renameNode(node));
+    if (ancestry(node)[0] === SIM.corbeille) add("💥 Supprimer définitivement", () => {
+      const par = parentOf(node);
+      if (par) par.children = par.children.filter(c => c !== node);
+      SIM.sel = null; afterChange();
+    }, true);
     if (ancestry(node)[0] === SIM.corbeille) add("♻️ Restaurer", () => {
       const from = node.trashFrom && ancestry(node.trashFrom)[0] === SIM.pc
         ? node.trashFrom : findIn(SIM.pc, "Bureau");
@@ -1352,9 +1393,17 @@ $("#ribbon").addEventListener("click", e => {
   const n = SIM.sel;
   if (!n || !curFolder().children.includes(n)) return;
   if (b.dataset.act === "rename") renameNode(n);
+  if (b.dataset.act === "restore"){
+    if (SIM.sel && ancestry(SIM.sel)[0] === SIM.corbeille){
+      const r = SIM.sel;
+      const from = r.trashFrom && ancestry(r.trashFrom)[0] === SIM.pc ? r.trashFrom : findIn(SIM.pc, "Bureau");
+      r.trashFrom = null;
+      if (moveNode(r, from)){ SIM.sel = null; afterChange(); }
+    }
+  }
   if (b.dataset.act === "delete"){
     if (isBaseFolder(n)){ simNote("🚫 Les dossiers de base (Bureau, Téléchargements, Documents, Images, Musique, Vidéos) ne se suppriment pas !"); return; }
-    if (SIM.inTrash){ n.trashFrom = null; moveNode(n, findIn(SIM.pc, "Bureau")); }
+    if (SIM.inTrash){ const par = parentOf(n); if (par) par.children = par.children.filter(c => c !== n); }
     else { n.trashFrom = parentOf(n); moveNode(n, SIM.corbeille); }
     SIM.sel = null; afterChange();
   }
@@ -1393,7 +1442,7 @@ function startSim(level, setup, mission){
   openWin("win-explorer");
   renderDesktop();
   renderScore();
-  showBrief(LEVELS[level].icon, "Exercice " + level + "/11 — " + LEVELS[level].title, SIM.mission ? SIM.mission.text : LEVELS[level].hint, "Ce que tu vas apprendre : " + LEVELS[level].desc, LEVELS[level].meta);
+  showBrief(level, LEVELS[level].icon, "Exercice " + level + "/11 — " + LEVELS[level].title, SIM.mission ? SIM.mission.text : LEVELS[level].hint, "Ce que tu vas apprendre : " + LEVELS[level].desc, LEVELS[level].meta);
 }
 function simDone(level, stars, pts, msg){
   setStars(level, stars); addScore(pts);
@@ -1417,11 +1466,13 @@ LEVELS[6] = {
       {q:"Un fichier téléchargé sur internet arrive d'abord où ?", a:["Téléchargements"]}
     ];
     let qi = 0, mistakes = 0;
+    const steps = qs.map(q => ({label: q.q, ok: false}));
     function checkFolder(node){
       if (node === SIM.pc || node === SIM.corbeille || node.type !== "folder") return;
       const cur = qs[qi];
       if (cur.a.includes(node.name)){
         addScore(4);
+        steps[qi].ok = true;
         qi++;
         if (qi < qs.length){
           SIM.mission.text = "✅ " + node.name + " ! Question suivante : " + qs[qi].q;
@@ -1433,7 +1484,7 @@ LEVELS[6] = {
         SIM.mission.text = "❌ « " + node.name + " » n'est pas le bon endroit. Réessaie : " + cur.q;
       }
     }
-    startSim(6, () => {}, {text:"❓ " + qs[0].q, check(){}, openFolder:checkFolder});
+    startSim(6, () => {}, {text:"❓ " + qs[0].q, check(){}, openFolder:checkFolder, steps});
   }
 };
 
@@ -1460,7 +1511,9 @@ LEVELS[7] = {
     function check(){
       const remaining = [...destinations].filter(([file, folder]) => parentOf(file) !== folder).length;
       SIM.mission.text = `Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
+      SIM.mission.steps = [...destinations].map(([file, folder]) => ({label: file.name + "." + file.ext + " → " + folder.name, ok: parentOf(file) === folder}));
       renderMissionBar();
+      renderSide();
       if (!remaining) simDone(7, 3, 15, "Bureau et Téléchargements sont propres ! Les fichiers sont rangés dans Documents, Images, Musique ou Vidéos.");
     }
     SIM.mission.canPlace = (file, folder) => {
@@ -1506,11 +1559,13 @@ LEVELS[8] = {
     function check(){
       const s = steps();
       const next = s.findIndex(step => !step.ok);
+      SIM.mission.steps = s.map(x => ({label: x.label.replace(/^[^ ]+ /, ""), ok: x.ok}));
       if (next === -1){
         simDone(8, 3, 20, "Tu sais créer, renommer, supprimer et utiliser la Corbeille. 🗑️");
       } else {
         SIM.mission.text = "Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
         renderMissionBar();
+        renderSide();
       }
     }
     SIM.mission.check = check;
@@ -1524,22 +1579,33 @@ LEVELS[8] = {
 LEVELS[9] = {
   icon: "🗑️", title: "La corbeille", desc: "Restaure les fichiers utiles, garde le brouillon",
   meta: "⏱ ~8 min · Difficulté ●○○",
-  meta: "⏱ ~8 min · Difficulté ●○○",
-  hint: "Trouve la corbeille 🗑️ (sur le bureau ou en bas du volet de gauche), ouvre-la, puis restaure les fichiers utiles. Laisse « brouillon.docx » dedans.",
+  hint: "Trouve la corbeille 🗑️, ouvre-la, puis restaure chaque fichier SAUF brouillon.docx — bouton « Supprimer définitivement ».",
   render(stage){
     startSim(9, () => {
       const bureau = findIn(SIM.pc, "Bureau");
       [["poemes","docx"],["liste-pere-noel","txt"],["Stromae-papaoutai","mp3"],["brouillon","docx"]].forEach(([n,e]) => {
         const f = F(n, e); f.trashFrom = bureau; SIM.corbeille.children.push(f);
       });
-    }, { text: "", check(){} });
+    }, { text: "Trouve la corbeille 🗑️, ouvre-la, puis restaure chaque fichier SAUF brouillon.docx — supprime-le définitivement.", check(){} });
+    const steps = [
+      {label:"Restaurer poèmes.docx", ok:false},
+      {label:"Restaurer liste-pere-noel.txt", ok:false},
+      {label:"Restaurer Stromae-papaoutai.mp3", ok:false},
+      {label:"Supprimer définitivement brouillon.docx", ok:false}
+    ];
     function check(){
       const trash = SIM.corbeille.children.map(c => c.name);
       const restaures = ["poemes","liste-pere-noel","Stromae-papaoutai"].every(n => !trash.includes(n));
-      const brouillonReste = trash.includes("brouillon");
-      SIM.mission.text = "Ouvre la Corbeille 🗑️ et restaure : poèmes.docx, liste-pere-noel.txt, Stromae-papaoutai.mp3. Garde brouillon.docx dedans. Encore " + SIM.corbeille.children.length + " élément(s) dans la corbeille.";
+      const brouillonDef = !trash.includes("brouillon") && !findIn(SIM.pc, "brouillon");
+      steps[0].ok = !trash.includes("poemes");
+      steps[1].ok = !trash.includes("liste-pere-noel");
+      steps[2].ok = !trash.includes("Stromae-papaoutai");
+      steps[3].ok = brouillonDef;
+      SIM.mission.steps = steps;
+      SIM.mission.text = "Ouvre la Corbeille 🗑️, restaure chaque fichier SAUF brouillon.docx (Supprimer définitivement). Encore " + SIM.corbeille.children.length + " élément(s) dans la corbeille.";
       renderMissionBar();
-      if (restaures && brouillonReste) simDone(9, 3, 15, "Bien joué ! La corbeille, c'est la poubelle de l'ordinateur : on restaure ce qui est utile, on laisse le reste.");
+      renderSide();
+      if (restaures && brouillonDef) simDone(9, 3, 15, "Bien joué ! La corbeille, c'est la poubelle de l'ordinateur : on restaure ce qui est utile, on supprime définitivement le reste.");
     }
     SIM.mission.check = check;
     check();
@@ -1547,21 +1613,29 @@ LEVELS[9] = {
 };
 
 LEVELS[10] = {
-  icon: "💾", title: "Enregistrer sous…", desc: "Depuis le Bloc-notes, choisis le bon dossier",
+  icon: "💾", title: "Enregistrer sous…", desc: "Depuis le Bloc-notes, enregistre un fichier",
   meta: "⏱ ~12 min · Difficulté ●●○",
   hint: "Ouvre le Bloc-notes (barre des tâches 📝), écris un texte, puis Fichier ▾ > Enregistrer sous…",
   render(stage){
     const first = "Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
     const next = "Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
-    startSim(9, () => {
+    startSim(10, () => {
       $("#np-text").value = "";
       $("#np-saved-state").textContent = "";
       $("#win-notepad .win-title span:nth-child(2)").textContent = "Bloc-notes — sans titre";
     }, {text:first, check(){}});
     let savedNode = null, completed = false;
+    const steps = [
+      {label:"Enregistrer sous… : mon-texte.txt dans Documents › Mes textes", ok:false},
+      {label:"Modifier le texte, puis Enregistrer (mise à jour)", ok:false}
+    ];
+    SIM.mission.steps = steps;
     const say = text => {
+      steps[0].ok = !!(savedNode && correctPath(savedNode));
+      steps[1].ok = completed;
       SIM.mission.text = text;
       renderMissionBar();
+      renderSide();
     };
     const correctPath = node => {
       const parent = parentOf(node);
