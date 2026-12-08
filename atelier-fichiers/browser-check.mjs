@@ -122,7 +122,7 @@ try {
   await click('.demo-actions .secondary');
   assert.match(await run('document.querySelector(".demo-explanation").textContent'), /découvrir/);
 
-  await click('.nav-step:nth-last-child(4)');
+  await click('.nav-step:nth-of-type(3)');
   await click('.tile:nth-child(2)');
   await click('.verify');
   assert.match(await status(), /icônes en forme de dossier/);
@@ -170,16 +170,51 @@ try {
   assert.match(await status(), /Tu as retrouvé/);
   assert.match(await run('document.querySelector(".path").textContent'), /Documents → Nature → Photo du chêne/);
   await click('.exercise-actions .primary');
-  assert.match(await run('document.querySelector(".progress").textContent'), /4 sur 4/);
+
+  await activate('.tiles .tile:nth-child(1)');
+  await activate('.verify');
+  assert.match(await status(), /réponse qui propose les deux/);
+  await activate('.tiles .tile:nth-child(3)');
+  await activate('.verify');
+  assert.match(await status(), /à la fois un fichier/);
+  await click('.exercise-actions .primary');
+
+  await drag('[data-item="scene"]', '[data-target="ferme"]');
+  assert.match(await status(), /pense au projet/);
+  for (const [item, project] of [
+    ['bergerie', 'ferme'], ['repliques', 'spectacle'], ['tracteur', 'ferme'],
+    ['scene', 'spectacle'], ['fermier', 'ferme'], ['ouverture', 'spectacle']
+  ]) {
+    await activate('[data-item=' + item + ']');
+    await activate('[data-target=' + project + ']');
+  }
+  assert.match(await status(), /Les deux projets sont prêts/);
+  await click('.exercise-actions .primary');
+
+  for (const id of ['documents', 'journal', 'archives', 'ancien']) {
+    await click('[aria-controls=branche-' + id + ']');
+  }
+  await click('#branche-ancien button');
+  assert.match(await status(), /ne correspond pas/);
+  for (const id of ['actuel', 'photos', 'articles']) await click('[aria-controls=branche-' + id + ']');
+  await click('#branche-photos li:first-child button');
+  assert.match(await status(), /Interview du bibliothécaire/);
+  await click('#branche-articles li:first-child button');
+  assert.match(await status(), /numéro archivé/);
+  await click('#branche-ancien button');
+  assert.match(await status(), /même nom/);
+  assert.match(await run('document.querySelector(".objective").textContent'), /3 fichiers retrouvés/);
+  await click('.exercise-actions .primary');
+  assert.match(await run('document.querySelector(".progress").textContent'), /7 sur 7/);
   await click('#trainer-button');
   await click('#trainer input');
   await send('Page.reload');
   await ready();
-  assert.match(await run('document.querySelector(".progress").textContent'), /4 sur 4/);
+  assert.match(await run('document.querySelector(".progress").textContent'), /7 sur 7/);
   await click('#trainer-button');
   await run('window.confirm = () => true');
   await click('#trainer-content button:last-child');
-  assert.match(await run('document.querySelector(".progress").textContent'), /0 sur 4/);
+  assert.match(await run('document.querySelector(".progress").textContent'), /0 sur 7/);
   await click('#trainer-content button:nth-last-child(2)');
   assert.ok(await run('document.querySelector("[data-item=voyage]") !== null'));
   await send('Emulation.setDeviceMetricsOverride', {
@@ -190,7 +225,7 @@ try {
   assert.ok(await run('document.documentElement.scrollWidth <= window.innerWidth'));
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);
-  console.log('Chrome hors ligne : démonstration, 4 activités, souris, tactile, clavier, sauvegarde, mode formateur et largeur mobile.');
+  console.log('Chrome hors ligne : démonstration, 7 activités, souris, tactile, clavier, sauvegarde, mode formateur et largeur mobile.');
   socket.close();
 } finally {
   if (!chrome.killed) chrome.kill();

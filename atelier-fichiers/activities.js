@@ -22,7 +22,8 @@ function button(label, className, action) {
 
 function tile(item, className, action) {
   const node = button('', className, action);
-  node.append(icon(item.icon), el('span', '', item.name));
+  if (item.icon) node.append(icon(item.icon));
+  node.append(el('span', '', item.name));
   return node;
 }
 
@@ -79,9 +80,10 @@ function sorting(area, data, context) {
     }
     const zone = destination.dataset.target;
     if ((item.target ?? item.type) !== zone) {
-      context.say(item.type === 'folder'
+      const guidance = item.type === 'folder'
         ? 'Cet objet peut contenir des fichiers. Essaie la zone Dossiers.'
-        : 'Cet objet contient du texte, une image ou un son. Essaie la zone Fichiers.', 'hint');
+        : 'Cet objet contient du texte, une image ou un son. Essaie la zone Fichiers.';
+      context.say(data.feedback ?? guidance, 'hint');
       return;
     }
     destination.nextElementSibling.append(el('li', '', item.name));
@@ -93,7 +95,8 @@ function sorting(area, data, context) {
     const next = sources.querySelector('button:not(:disabled)');
     if (next) {
       next.focus();
-      context.say(item.name + ' est rangé. Il reste ' + (items.length - placed.size) + ' objet(s).', 'success');
+      const remaining = items.length - placed.size;
+      context.say(item.name + ' est rangé. Il reste ' + remaining + (remaining === 1 ? ' objet.' : ' objets.'), 'success');
     } else {
       destination.focus();
       context.win();
@@ -245,6 +248,16 @@ function tree(area, data, context) {
   const files = new VirtualFiles(data.entries);
   const path = el('p', 'path', 'Chemin · ' + files.get(files.root).name);
   path.setAttribute('aria-live', 'polite');
+  const goals = data.goals ?? [{ id: data.target }];
+  const objective = el('p', 'objective');
+  let step = 0;
+
+  function showObjective() {
+    if (!data.goals) return;
+    objective.textContent = step === goals.length
+      ? '✓ ' + step + ' fichiers retrouvés'
+      : (step + 1) + ' sur ' + goals.length + ' · ' + goals[step].prompt;
+  }
 
   function updatePath(entry) {
     path.textContent = 'Chemin · ' + files.path(entry.id).map(part => part.name).join(' → ');
@@ -256,8 +269,12 @@ function tree(area, data, context) {
     const bar = tile(entry, 'tree-button', () => {
       if (!isFolder) {
         updatePath(entry);
-        if (entry.id === data.target) context.win();
-        else context.say(data.feedback, 'hint');
+        if (step === goals.length) return;
+        if (entry.id !== goals[step].id) return context.say(data.feedback, 'hint');
+        step++;
+        showObjective();
+        if (step === goals.length) context.win();
+        else context.say('✓ ' + entry.name + ' retrouvé. ' + goals[step].prompt, 'success');
         return;
       }
       children.hidden = !children.hidden;
@@ -280,6 +297,10 @@ function tree(area, data, context) {
 
   const root = el('ul', 'branches tree-root');
   root.append(branch(files.get(files.root), true));
+  if (data.goals) {
+    showObjective();
+    area.append(objective);
+  }
   area.append(path, root);
 }
 

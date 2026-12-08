@@ -134,6 +134,7 @@ footer { color: var(--muted); border-top: 1px solid var(--line); padding-block: 
 .linked::after { background: #427862; }
 .links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .path { color: var(--green); font-weight: 700; margin-bottom: 12px; overflow-wrap: anywhere; }
+.objective { background: #e1efdf; border-radius: 8px; padding: 8px 11px; margin-bottom: 10px; font-weight: 720; }
 .branches { list-style: none; margin: 0; padding-inline-start: 18px; border-inline-start: 1px solid #a7baac; }
 .tree-root { padding: 0; border: 0; }
 .branch { margin-top: 5px; }
@@ -399,8 +400,69 @@ const tree = {
   ]
 };
 
+const nested = {
+  id: 'imbriquer', title: 'Ranger un dossier dans un dossier', icon: 'folder', mode: 'Autonome',
+  kind: 'select', shuffle: true,
+  prompt: 'Tu as un dossier « École ». Que peux-tu ranger à l’intérieur ? Choisis une réponse.',
+  hint: 'Imagine une grande boîte où tu peux ranger une feuille et une boîte plus petite.',
+  success: 'Un dossier peut contenir à la fois un fichier, comme un texte, et un sous-dossier, comme « Sciences ».',
+  feedback: 'Le dossier « École » peut regrouper des fichiers et des dossiers. Cherche la réponse qui propose les deux.',
+  items: [
+    { id: 'text-only', name: 'Seulement des fichiers' },
+    { id: 'folder-only', name: 'Seulement des dossiers' },
+    { id: 'both', name: 'Des fichiers et des dossiers' }
+  ],
+  correct: ['both']
+};
+
+const projects = {
+  id: 'projets-classe', title: 'Préparer deux projets de classe', icon: 'sort', mode: 'Autonome',
+  kind: 'sort', shuffle: true,
+  prompt: 'Ta classe prépare une sortie à la ferme et un spectacle. Range les six fichiers dans le dossier du bon projet.',
+  alternative: 'Tu peux faire glisser un fichier, ou le sélectionner puis choisir un dossier.',
+  hint: 'Lis le nom de chaque fichier. Une photo peut servir à la sortie ou au spectacle.',
+  success: 'Les deux projets sont prêts. Classer par projet permet de garder ensemble des textes, des images et des sons qui servent au même travail.',
+  feedback: 'Lis le nom du fichier et pense au projet qui en a besoin. Les deux dossiers peuvent contenir plusieurs sortes de fichiers.',
+  targets: [folder('ferme', 'Sortie à la ferme'), folder('spectacle', 'Spectacle')],
+  items: [
+    { ...file('bergerie', 'Photo de la bergerie', null, 'jpg', 'image', 'image'), target: 'ferme' },
+    { ...file('repliques', 'Répliques des acteurs', null, 'txt', 'texte', 'document'), target: 'spectacle' },
+    { ...file('tracteur', 'Bruit du tracteur', null, 'mp3', 'audio', 'audio'), target: 'ferme' },
+    { ...file('scene', 'Photo de la scène', null, 'jpg', 'image', 'image'), target: 'spectacle' },
+    { ...file('fermier', 'Questions pour le fermier', null, 'txt', 'texte', 'document'), target: 'ferme' },
+    { ...file('ouverture', 'Musique d’ouverture du spectacle', null, 'mp3', 'audio', 'audio'), target: 'spectacle' }
+  ]
+};
+
+const paths = {
+  id: 'plusieurs-chemins', title: 'Mission du journal de l’école', icon: 'tree', mode: 'Autonome',
+  kind: 'tree',
+  prompt: 'Prépare le prochain journal de l’école. Retrouve les trois fichiers demandés.',
+  hint: 'Les deux « Couverture » ont le même nom. Regarde leur chemin pour distinguer l’ancienne de la nouvelle.',
+  success: 'Le journal est prêt à être mis en page. Deux fichiers peuvent avoir le même nom quand ils sont rangés à des emplacements différents.',
+  feedback: 'Ce fichier ne correspond pas à la demande en cours. Compare son nom et son chemin avec la consigne.',
+  goals: [
+    { id: 'couverture-nouvelle', prompt: 'Retrouve « Couverture » dans le numéro en préparation.' },
+    { id: 'interview', prompt: 'Retrouve « Interview du bibliothécaire » dans les articles du numéro en préparation.' },
+    { id: 'couverture-ancienne', prompt: 'Retrouve maintenant « Couverture » dans le numéro archivé.' }
+  ],
+  entries: [
+    folder('pc', 'Mon ordinateur'), folder('bureau', 'Bureau', 'pc'),
+    folder('documents', 'Documents', 'pc'), folder('journal', 'Journal de l’école', 'documents'),
+    folder('actuel', 'Numéro en préparation', 'journal'), folder('archives', 'Archives', 'journal'),
+    folder('photos', 'Images', 'actuel'), folder('articles', 'Articles', 'actuel'),
+    folder('ancien', 'Numéro archivé', 'archives'),
+    file('couverture-nouvelle', 'Couverture', 'photos', 'png', 'image', 'image'),
+    file('equipe', 'Photo de l’équipe', 'photos', 'jpg', 'image', 'image'),
+    file('interview', 'Interview du bibliothécaire', 'articles', 'txt', 'texte', 'document'),
+    file('sommaire', 'Sommaire', 'articles', 'txt', 'texte', 'document'),
+    file('couverture-ancienne', 'Couverture', 'ancien', 'png', 'image', 'image'),
+    file('medias', 'Idées pour le journal', 'bureau', 'txt', 'texte', 'document')
+  ]
+};
+
 Object.assign(Atelier, {
-  activities: [recognize, sort, match, tree],
+  activities: [recognize, sort, match, tree, nested, projects, paths],
   lesson: [
     { icon: 'cabinet', label: 'Armoire', equivalent: 'Ordinateur', text: 'Imagine une armoire. Ouvre-la : à l’intérieur, tu peux ranger des classeurs.' },
     { icon: 'binder', label: 'Classeur', equivalent: 'Dossier', text: 'Un classeur regroupe des feuilles. Sur l’ordinateur, un dossier regroupe des fichiers et peut aussi contenir d’autres dossiers.' },
@@ -496,7 +558,8 @@ function button(label, className, action) {
 
 function tile(item, className, action) {
   const node = button('', className, action);
-  node.append(icon(item.icon), el('span', '', item.name));
+  if (item.icon) node.append(icon(item.icon));
+  node.append(el('span', '', item.name));
   return node;
 }
 
@@ -553,9 +616,10 @@ function sorting(area, data, context) {
     }
     const zone = destination.dataset.target;
     if ((item.target ?? item.type) !== zone) {
-      context.say(item.type === 'folder'
+      const guidance = item.type === 'folder'
         ? 'Cet objet peut contenir des fichiers. Essaie la zone Dossiers.'
-        : 'Cet objet contient du texte, une image ou un son. Essaie la zone Fichiers.', 'hint');
+        : 'Cet objet contient du texte, une image ou un son. Essaie la zone Fichiers.';
+      context.say(data.feedback ?? guidance, 'hint');
       return;
     }
     destination.nextElementSibling.append(el('li', '', item.name));
@@ -567,7 +631,8 @@ function sorting(area, data, context) {
     const next = sources.querySelector('button:not(:disabled)');
     if (next) {
       next.focus();
-      context.say(item.name + ' est rangé. Il reste ' + (items.length - placed.size) + ' objet(s).', 'success');
+      const remaining = items.length - placed.size;
+      context.say(item.name + ' est rangé. Il reste ' + remaining + (remaining === 1 ? ' objet.' : ' objets.'), 'success');
     } else {
       destination.focus();
       context.win();
@@ -719,6 +784,16 @@ function tree(area, data, context) {
   const files = new VirtualFiles(data.entries);
   const path = el('p', 'path', 'Chemin · ' + files.get(files.root).name);
   path.setAttribute('aria-live', 'polite');
+  const goals = data.goals ?? [{ id: data.target }];
+  const objective = el('p', 'objective');
+  let step = 0;
+
+  function showObjective() {
+    if (!data.goals) return;
+    objective.textContent = step === goals.length
+      ? '✓ ' + step + ' fichiers retrouvés'
+      : (step + 1) + ' sur ' + goals.length + ' · ' + goals[step].prompt;
+  }
 
   function updatePath(entry) {
     path.textContent = 'Chemin · ' + files.path(entry.id).map(part => part.name).join(' → ');
@@ -730,8 +805,12 @@ function tree(area, data, context) {
     const bar = tile(entry, 'tree-button', () => {
       if (!isFolder) {
         updatePath(entry);
-        if (entry.id === data.target) context.win();
-        else context.say(data.feedback, 'hint');
+        if (step === goals.length) return;
+        if (entry.id !== goals[step].id) return context.say(data.feedback, 'hint');
+        step++;
+        showObjective();
+        if (step === goals.length) context.win();
+        else context.say('✓ ' + entry.name + ' retrouvé. ' + goals[step].prompt, 'success');
         return;
       }
       children.hidden = !children.hidden;
@@ -754,6 +833,10 @@ function tree(area, data, context) {
 
   const root = el('ul', 'branches tree-root');
   root.append(branch(files.get(files.root), true));
+  if (data.goals) {
+    showObjective();
+    area.append(objective);
+  }
   area.append(path, root);
 }
 

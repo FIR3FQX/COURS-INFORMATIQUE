@@ -55,8 +55,12 @@ test('chaque exercice référence des réponses et destinations existantes', () 
     if (activity.correct) {
       assert.ok(activity.correct.every(id => activity.items.some(item => item.id === id)));
     }
-    if (activity.target) {
-      assert.equal(new VirtualFiles(activity.entries).get(activity.target).type, 'file');
+    if (activity.kind === 'tree') {
+      const files = new VirtualFiles(activity.entries);
+      const ids = activity.goals?.map(goal => goal.id) ?? [activity.target];
+      assert.ok(ids.length > 0);
+      assert.equal(new Set(ids).size, ids.length);
+      for (const id of ids) assert.equal(files.get(id).type, 'file');
     }
     if (activity.targets) {
       for (const items of activity.variants ?? [activity.items]) {

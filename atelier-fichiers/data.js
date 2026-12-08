@@ -74,8 +74,69 @@ const tree = {
   ]
 };
 
+const nested = {
+  id: 'imbriquer', title: 'Ranger un dossier dans un dossier', icon: 'folder', mode: 'Autonome',
+  kind: 'select', shuffle: true,
+  prompt: 'Tu as un dossier « École ». Que peux-tu ranger à l’intérieur ? Choisis une réponse.',
+  hint: 'Imagine une grande boîte où tu peux ranger une feuille et une boîte plus petite.',
+  success: 'Un dossier peut contenir à la fois un fichier, comme un texte, et un sous-dossier, comme « Sciences ».',
+  feedback: 'Le dossier « École » peut regrouper des fichiers et des dossiers. Cherche la réponse qui propose les deux.',
+  items: [
+    { id: 'text-only', name: 'Seulement des fichiers' },
+    { id: 'folder-only', name: 'Seulement des dossiers' },
+    { id: 'both', name: 'Des fichiers et des dossiers' }
+  ],
+  correct: ['both']
+};
+
+const projects = {
+  id: 'projets-classe', title: 'Préparer deux projets de classe', icon: 'sort', mode: 'Autonome',
+  kind: 'sort', shuffle: true,
+  prompt: 'Ta classe prépare une sortie à la ferme et un spectacle. Range les six fichiers dans le dossier du bon projet.',
+  alternative: 'Tu peux faire glisser un fichier, ou le sélectionner puis choisir un dossier.',
+  hint: 'Lis le nom de chaque fichier. Une photo peut servir à la sortie ou au spectacle.',
+  success: 'Les deux projets sont prêts. Classer par projet permet de garder ensemble des textes, des images et des sons qui servent au même travail.',
+  feedback: 'Lis le nom du fichier et pense au projet qui en a besoin. Les deux dossiers peuvent contenir plusieurs sortes de fichiers.',
+  targets: [folder('ferme', 'Sortie à la ferme'), folder('spectacle', 'Spectacle')],
+  items: [
+    { ...file('bergerie', 'Photo de la bergerie', null, 'jpg', 'image', 'image'), target: 'ferme' },
+    { ...file('repliques', 'Répliques des acteurs', null, 'txt', 'texte', 'document'), target: 'spectacle' },
+    { ...file('tracteur', 'Bruit du tracteur', null, 'mp3', 'audio', 'audio'), target: 'ferme' },
+    { ...file('scene', 'Photo de la scène', null, 'jpg', 'image', 'image'), target: 'spectacle' },
+    { ...file('fermier', 'Questions pour le fermier', null, 'txt', 'texte', 'document'), target: 'ferme' },
+    { ...file('ouverture', 'Musique d’ouverture du spectacle', null, 'mp3', 'audio', 'audio'), target: 'spectacle' }
+  ]
+};
+
+const paths = {
+  id: 'plusieurs-chemins', title: 'Mission du journal de l’école', icon: 'tree', mode: 'Autonome',
+  kind: 'tree',
+  prompt: 'Prépare le prochain journal de l’école. Retrouve les trois fichiers demandés.',
+  hint: 'Les deux « Couverture » ont le même nom. Regarde leur chemin pour distinguer l’ancienne de la nouvelle.',
+  success: 'Le journal est prêt à être mis en page. Deux fichiers peuvent avoir le même nom quand ils sont rangés à des emplacements différents.',
+  feedback: 'Ce fichier ne correspond pas à la demande en cours. Compare son nom et son chemin avec la consigne.',
+  goals: [
+    { id: 'couverture-nouvelle', prompt: 'Retrouve « Couverture » dans le numéro en préparation.' },
+    { id: 'interview', prompt: 'Retrouve « Interview du bibliothécaire » dans les articles du numéro en préparation.' },
+    { id: 'couverture-ancienne', prompt: 'Retrouve maintenant « Couverture » dans le numéro archivé.' }
+  ],
+  entries: [
+    folder('pc', 'Mon ordinateur'), folder('bureau', 'Bureau', 'pc'),
+    folder('documents', 'Documents', 'pc'), folder('journal', 'Journal de l’école', 'documents'),
+    folder('actuel', 'Numéro en préparation', 'journal'), folder('archives', 'Archives', 'journal'),
+    folder('photos', 'Images', 'actuel'), folder('articles', 'Articles', 'actuel'),
+    folder('ancien', 'Numéro archivé', 'archives'),
+    file('couverture-nouvelle', 'Couverture', 'photos', 'png', 'image', 'image'),
+    file('equipe', 'Photo de l’équipe', 'photos', 'jpg', 'image', 'image'),
+    file('interview', 'Interview du bibliothécaire', 'articles', 'txt', 'texte', 'document'),
+    file('sommaire', 'Sommaire', 'articles', 'txt', 'texte', 'document'),
+    file('couverture-ancienne', 'Couverture', 'ancien', 'png', 'image', 'image'),
+    file('medias', 'Idées pour le journal', 'bureau', 'txt', 'texte', 'document')
+  ]
+};
+
 Object.assign(Atelier, {
-  activities: [recognize, sort, match, tree],
+  activities: [recognize, sort, match, tree, nested, projects, paths],
   lesson: [
     { icon: 'cabinet', label: 'Armoire', equivalent: 'Ordinateur', text: 'Imagine une armoire. Ouvre-la : à l’intérieur, tu peux ranger des classeurs.' },
     { icon: 'binder', label: 'Classeur', equivalent: 'Dossier', text: 'Un classeur regroupe des feuilles. Sur l’ordinateur, un dossier regroupe des fichiers et peut aussi contenir d’autres dossiers.' },
