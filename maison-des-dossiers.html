@@ -13,49 +13,49 @@
    PICTURE: la maison en coupe, puis le bureau avec ses fenetres et sa corbeille
    COLOUR and TYPE: ciel bleu franc, jaune soleil, vert reussite ; Baloo 2 + Nunito
    LAYOUT: menu de cartes-niveaux, puis un niveau a la fois, en une colonne */
-:root{color-scheme:light dark;
---bg:light-dark(#3d8ef0,#0f2747);--paper:light-dark(#ffffff,#16263b);--ink:light-dark(#152238,#e8eef7);
---muted:light-dark(#566479,#a9b6c8);--sun:#ffc93c;--green:#1fa45a;--red:#e2474c;--blue:#2368d8;
---chrome:light-dark(#dfe5ec,#26364c);--chrome2:light-dark(#f4f6f9,#1d2c41);--line:light-dark(#c3ccd7,#3a4b63)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#fbf7f0;--paper:#ffffff;--ink:#1e293b;--muted:#64748b;--line:#e7e1d6;
+--sun:#f5b301;--green:#15803d;--red:#e11d48;--blue:#0f766e;--accent:#0f766e;--accent-soft:#ccfbf1;
+--chrome:#f4f1ea;--chrome2:#faf8f3}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.baloo{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.1;margin:0}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding:20px max(4vw,14px) 40px}
-.top{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap}
+.top{display:flex;align-items:center;gap:14px;color:var(--ink);flex-wrap:wrap}
 .top h1{font-size:clamp(28px,5vw,44px)}
 .top p{margin:0;opacity:.92}
 .top>div:nth-child(2){flex:1 1 320px}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:16px;min-height:44px;box-shadow:0 3px 0 #0b544e}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b544e}
 .btn.sun{background:var(--sun);color:#152238}
-.btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
 .btn.green{background:var(--green)}
 .btn.red{background:var(--red)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px;margin-top:22px}
-.lvl{background:var(--paper);border:0;border-radius:20px;padding:18px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .15s;display:flex;flex-direction:column;position:relative;color:var(--ink)}
+.lvl{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-align:left;box-shadow:0 2px 0 #e0d9cb;transition:transform .15s;display:flex;flex-direction:column;position:relative;color:var(--ink)}
 .lvl:hover{transform:translateY(-3px)}
 .lvl.done{outline:3px solid var(--green)}
-.lvl .num{display:inline-grid;place-items:center;background:var(--sun);color:#152238;border-radius:50%;width:40px;height:40px;font:800 20px "Baloo 2",sans-serif}
+.lvl .num{display:inline-grid;place-items:center;background:var(--accent-soft);color:var(--accent);border-radius:50%;width:40px;height:40px;font:800 20px "Baloo 2",sans-serif}
 .lvl .ico{position:absolute;top:16px;right:16px;font-size:34px}
 .lvl h3{font-size:21px;margin:10px 0 4px}
 .lvl p{margin:0;color:var(--muted);font-size:15px}
-.stars{color:#f2ad00;font-size:24px;letter-spacing:3px;margin-top:8px}
-.stars .off{color:var(--line)}
-.foot{color:#fff;margin-top:24px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.score-chip{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 16px;font-weight:800}
+.stars{color:var(--sun);font-size:24px;letter-spacing:3px;margin-top:8px}
+.stars .off{color:#d6d3cd}
+.foot{color:var(--muted);margin-top:24px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.score-chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 16px;font-weight:800}
 
 /* ---- zone de niveau ---- */
-.level-head{display:flex;align-items:center;gap:14px;color:#fff;flex-wrap:wrap;margin-bottom:16px}
+.level-head{display:flex;align-items:center;gap:14px;color:var(--ink);flex-wrap:wrap;margin-bottom:16px}
 .level-head h2{font-size:clamp(24px,4vw,34px)}
 .level-head .hint{opacity:.92;flex:1 1 260px}
-.stage{background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,30px);box-shadow:0 8px 0 rgba(0,0,0,.18)}
-.mission{position:sticky;top:10px;z-index:30;background:light-dark(#fff8e1,#3a2f14);border:3px solid var(--sun);border-radius:16px;padding:12px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 6px 16px rgba(0,0,0,.22);font-size:18px}
+.stage{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 #e0d9cb}
+.mission{position:sticky;top:10px;z-index:30;background:#fff8e1;border:3px solid var(--sun);border-radius:16px;padding:12px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 6px 16px rgba(0,0,0,.22);font-size:18px}
 .feedback{border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700;display:none}
-.feedback.ok{display:block;background:light-dark(#e2f6ea,#123a26);color:light-dark(#0d6b38,#7fe0a8)}
-.feedback.ko{display:block;background:light-dark(#fdeaea,#4a1d20);color:light-dark(#b3262b,#ff9a9d)}
+.feedback.ok{display:block;background:#e2f6ea;color:#0d6b38}
+.feedback.ko{display:block;background:#fdeaea;color:#b3262b}
 .next-row{display:flex;justify-content:flex-end;margin-top:18px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .chip{border:2px solid var(--line);background:var(--chrome2);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
@@ -92,18 +92,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cat{border:3px dashed var(--line);border-radius:16px;padding:10px;min-height:120px;background:var(--chrome2)}
 .cat h4{margin:0 0 8px;text-align:center;font-size:16px}
 .cat .drop-hint{text-align:center;color:var(--muted);font-size:13px}
-.cat.over{border-color:var(--sun);background:light-dark(#fff8e1,#3a2f14)}
+.cat.over{border-color:var(--sun);background:#fff8e1}
 .cat .ext-card{margin:4px auto;display:flex}
-.mystery{background:light-dark(#eef3fb,#1c2f4d);border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-bottom:16px;font-weight:700}
 
-/* ---- niveau 4 : maison en coupe ---- */
-.house{display:grid;grid-template-rows:repeat(4,auto);gap:6px;max-width:520px;margin:0 auto}
-.floor{border:3px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;background:var(--chrome2);cursor:pointer;text-align:left;width:100%}
-.floor:hover{border-color:var(--sun)}
-.floor.found{border-color:var(--green);background:light-dark(#e2f6ea,#123a26)}
-.floor .fico{font-size:34px}
-.floor .fname2{font-weight:800}
-.floor .fdesc{color:var(--muted);font-size:14px}
+/* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.cols2{grid-template-columns:1fr}}
+.col{background:var(--chrome2);border:2px solid var(--line);border-radius:16px;padding:12px}
+.col h3{margin:0 0 10px;text-align:center;font-size:18px}
+.col-items{display:flex;flex-direction:column;gap:10px;min-height:80px}
+.drag-item{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800;display:flex;align-items:center;gap:10px;cursor:grab;text-align:left;width:100%}
+.drag-item .big{font-size:28px}
+.drag-item.sel{border-color:var(--blue)}
+.drag-item.placed{opacity:.35;pointer-events:none}
+.drop-target{border:3px dashed var(--line);border-radius:14px;padding:10px;min-height:64px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;background:var(--paper)}
+.drop-target .tname{font-weight:800}
+.drop-target .tico{font-size:30px}
+.drop-target.over{border-color:var(--sun);background:#fff8e1}
+.drop-target.good{border-color:var(--green);border-style:solid}
+.drop-target.bad{border-color:var(--red);border-style:solid;animation:shake .3s}
 .house-info{margin-top:16px;background:var(--chrome2);border-radius:14px;padding:14px 16px;min-height:70px;font-weight:600}
 
 /* ---- niveau 5 : arborescence cliquable ---- */
@@ -184,7 +192,7 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 /* ---- niveau 8 checklist / niveau 10 récap ---- */
 .checklist{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .checklist li{display:flex;gap:10px;align-items:center;background:var(--chrome2);border-radius:12px;padding:10px 14px;font-weight:700;border:2px solid var(--line)}
-.checklist li.ok{border-color:var(--green);background:light-dark(#e2f6ea,#123a26)}
+.checklist li.ok{border-color:var(--green);background:#e2f6ea}
 .checklist .box{font-size:20px}
 .vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
 .vcard{background:var(--chrome2);border:2px solid var(--line);border-radius:16px;padding:14px}
@@ -209,13 +217,12 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
         comme si tu visitais une maison : les pièces, les armoires, les tiroirs…</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn ghost" id="theme-btn" type="button">🌙 Sombre</button>
         <span class="score-chip" id="home-score">⭐ 0</span>
       </div>
     </div>
     <div class="grid" id="level-grid"></div>
     <div class="foot">
-      <span>💡 Astuce : sur un ordinateur, on dit <b>dossier</b> (📁) et <b>fichier</b> (📄). « Farde » et « feuille », c'est l'analogie de la maison pour bien comprendre.</span>
+      <span>💡 Astuce : sur un ordinateur, on dit <b>dossier</b> (📁) et <b>fichier</b> (📄). « Farde » et « feuille », c'est juste une image pour comparer avec une maison.</span>
     </div>
   </div>
 
@@ -228,6 +235,9 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
       <span class="score-chip" id="lvl-score">⭐ 0</span>
     </div>
     <div class="stage" id="lvl-stage"></div>
+    <div class="next-row" id="next-row" style="display:none;margin-top:16px">
+      <button class="btn green" id="next-level-btn" type="button"></button>
+    </div>
   </div>
 </div>
 
@@ -311,8 +321,7 @@ const state = {
   stars: {},          // niveau -> 1..3
   score: 0,
   mysteryBonus: false,
-  revealed: false,
-  theme: "light"
+  revealed: false
 };
 function addScore(n){ state.score = Math.max(0, state.score + n); renderScore(); }
 function renderScore(){
@@ -320,18 +329,9 @@ function renderScore(){
   $("#lvl-score").textContent = "⭐ " + state.score;
 }
 function starsFor(lvl){ return state.stars[lvl] || 0; }
-function setStars(lvl, n){ state.stars[lvl] = Math.max(starsFor(lvl), n); renderHome(); renderScore(); }
+let currentLevel = 0;
+function setStars(lvl, n){ state.stars[lvl] = Math.max(starsFor(lvl), n); renderHome(); renderScore(); if (lvl === currentLevel){ const nr = $("#next-row"); if (nr) nr.style.display = "flex"; } }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-
-/* ================= THEME ================= */
-function applyTheme(){
-  document.documentElement.dataset.theme = state.theme;
-  $("#theme-btn").textContent = state.theme === "light" ? "🌙 Sombre" : "☀️ Clair";
-}
-$("#theme-btn").addEventListener("click", () => {
-  state.theme = state.theme === "light" ? "dark" : "light";
-  applyTheme();
-});
 
 /* ================= NAVIGATION ================= */
 function showHome(){
@@ -345,10 +345,15 @@ function showLevel(n){
   $("#screen-level").style.display = "";
   $("#desktop").classList.remove("on");
   const L = LEVELS[n];
-  $("#lvl-title").textContent = L.icon + " " + L.title;
+  currentLevel = n;
+  $("#lvl-title").textContent = "Exercice " + n + "/10 — " + L.icon + " " + L.title;
   $("#lvl-hint").textContent = L.hint;
   const st = $("#lvl-stage");
   st.innerHTML = "";
+  const nr = $("#next-row"), nb = $("#next-level-btn");
+  nr.style.display = "none";
+  nb.textContent = n < 10 ? "Exercice suivant ➜  (" + (n + 1) + "/10)" : "🏠 Retour au menu";
+  nb.onclick = () => { n < 10 ? showLevel(n + 1) : showHome(); };
   L.render(st, () => showLevel(n));
   renderScore();
 }
@@ -392,8 +397,7 @@ LEVELS[1] = {
         <button class="chip" data-cat="fichier" type="button">📄 Fichier (feuille)</button>
       </div>
       <div class="muted center" id="n1-count"></div>
-      <div class="feedback" id="n1-fb"></div>
-      <div class="next-row"><button class="btn green" id="n1-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+      <div class="feedback" id="n1-fb"></div>`;
     const cards = $("#n1-cards"), fb = $("#n1-fb"), cnt = $("#n1-count");
     let selected = null;
     function draw(){
@@ -424,11 +428,9 @@ LEVELS[1] = {
         setStars(1, mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
         addScore(mistakes === 0 ? 10 : 5);
         fb.className = "feedback ok";
-        fb.textContent = "🎉 Bravo ! Rappel : sur l'ordinateur, on dit vraiment DOSSIER et FICHIER. Farde et feuille, c'était l'analogie de la maison.";
-        $("#n1-next").style.display = "";
+        fb.textContent = "🎉 Bravo ! Rappel : sur l'ordinateur, on dit vraiment DOSSIER et FICHIER. Farde et feuille, c'était juste pour comparer avec une maison.";
       }
     }));
-    $("#n1-next").addEventListener("click", () => showLevel(2));
     draw();
   }
 };
@@ -453,8 +455,7 @@ LEVELS[2] = {
         <button class="chip" data-v="1" type="button">.pdf</button>
         <button class="chip" data-v="2" type="button">Il n'y en a pas : c'est un dossier ! 📁</button>
       </div>
-      <div class="feedback" id="n2-fb"></div>
-      <div class="next-row"><button class="btn green" id="n2-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+      <div class="feedback" id="n2-fb"></div>`;
     const ask = $("#n2-ask"), name = $("#n2-name"), fb = $("#n2-fb"), qcm = $("#n2-qcm");
     function draw(){
       const q = qs[qi];
@@ -485,7 +486,6 @@ LEVELS[2] = {
         setStars(2, mistakes === 0 ? 3 : mistakes <= 1 ? 2 : 1);
         addScore(mistakes === 0 ? 10 : 5);
         fb.textContent = "🎉 Bravo ! « nom.extension » — ex. devoirs.docx, chat.png, musique.mp3. Et un dossier ? Juste un nom, comme « Documents ».";
-        $("#n2-next").style.display = "";
       }
     }
     function pick(i, el){
@@ -501,7 +501,6 @@ LEVELS[2] = {
       c.classList.add(ok ? "good" : "bad");
       if (ok) setTimeout(done, 350);
     }));
-    $("#n2-next").addEventListener("click", () => showLevel(3));
     draw();
   }
 };
@@ -538,8 +537,7 @@ LEVELS[3] = {
           <div class="cats" id="n3-cats"></div>
         </div>
       </div>
-      <div class="feedback" id="n3-fb"></div>
-      <div class="next-row"><button class="btn green" id="n3-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+      <div class="feedback" id="n3-fb"></div>`;
     const bank = $("#n3-bank"), catsEl = $("#n3-cats"), fb = $("#n3-fb");
     function cName(id){ const c = cats.find(x => x.id === id); return c ? c.name : id; }
     function place(f, catId){
@@ -590,51 +588,88 @@ LEVELS[3] = {
       fb.innerHTML = bonus
         ? `🤯 INCROYABLE ! Tu as tout classé SANS voir les icônes → <b>score ×2</b> (+40 ⭐) !<br>Les vraies extensions : .txt .docx .pdf .odt .csv = documents · .jpg .png .gif .svg = images · .mp3 .wav = audio · .mp4 .avi .mov = vidéo · .zip .exe = autres.`
         : `🎉 Bien joué ! ${mistakes === 0 ? "Sans aucune erreur !" : mistakes + " erreur(s)."} ${state.revealed ? "(tu as utilisé les icônes, c'est très bien aussi !)" : ""}`;
-      $("#n3-next").style.display = "";
     }
     $("#n3-reveal").addEventListener("click", () => { state.revealed = true; $("#n3-reveal").disabled = true; draw(); });
-    $("#n3-next").addEventListener("click", () => showLevel(4));
     draw();
   }
 };
 
 /* ================= NIVEAU 4 : la maison de l'ordinateur ================= */
 LEVELS[4] = {
-  icon: "🏠", title: "La maison de l'ordinateur", desc: "Pièce = dossier, armoire = sous-dossier",
-  hint: "Clique sur chaque étage de la maison pour découvrir à quoi il correspond dans l'ordinateur.",
+  icon: "🏠", title: "La maison de l'ordinateur", desc: "Glisse chaque objet de la maison sur son jumeau dans l'ordinateur",
+  hint: "Deux colonnes : à gauche la maison 🏠, à droite l'ordinateur 💻. Glisse chaque objet à gauche sur son jumeau à droite (ou clique sur l'objet, puis sur la cible).",
   render(stage){
-    const floors = [
-      {ico:"🛏️", name:"Les chambres (étage)", desc:"Dans l'ordinateur : un dossier, par ex. « Documents ». Chaque chambre a son nom."},
-      {ico:"🍳", name:"La cuisine (rez-de-chaussée)", desc:"Un autre dossier, par ex. « Images ». Les pièces = les DOSSIERS de premier niveau."},
-      {ico:"🗄️", name:"L'armoire dans la cuisine", desc:"À l'intérieur d'une pièce, il y a une armoire = un SOUS-DOSSIER."},
-      {ico:"🧰", name:"Le tiroir de l'armoire", desc:"Encore plus profond : un sous-sous-dossier. Dans le tiroir, les feuilles = les FICHIERS."}
+    const pairs = [
+      {key:"piece",  left:"🍳", lname:"une pièce (la cuisine)", right:"📁", rname:"un dossier", rdesc:"ex. « Documents »"},
+      {key:"armoire",left:"🗄️", lname:"l'armoire",              right:"📁", rname:"un sous-dossier", rdesc:"un dossier dans un dossier"},
+      {key:"tiroir", left:"🧰", lname:"le tiroir de l'armoire", right:"📁", rname:"un sous-sous-dossier", rdesc:"encore plus profond !"},
+      {key:"feuille",left:"📄", lname:"une feuille de papier",  right:"📄", rname:"un fichier", rdesc:"le contenu : texte, image…"}
     ];
-    let found = 0, mistakes = 0;
+    const left = pairs.slice().sort(() => Math.random() - .5);
+    const right = pairs.slice().sort(() => Math.random() - .5);
+    let sel = null, placedCount = 0, mistakes = 0;
     stage.innerHTML = `
-      <div class="mission">🎯 Mission : visite les 4 endroits de la maison en cliquant dessus (de haut en bas).</div>
-      <div class="house" id="n4-house"></div>
-      <div class="house-info" id="n4-info">Clique sur le toit de la maison… euh, sur le grenier ! 🏠</div>
-      <div class="feedback" id="n4-fb"></div>
-      <div class="next-row"><button class="btn green" id="n4-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
-    const house = $("#n4-house"), info = $("#n4-info"), fb = $("#n4-fb");
-    floors.forEach((f, i) => {
-      const b = document.createElement("button");
-      b.className = "floor"; b.type = "button";
-      b.innerHTML = `<span class="fico">${f.ico}</span><span><span class="fname2">${f.name}</span><br><span class="fdesc">${f.desc}</span></span>`;
-      b.addEventListener("click", () => {
-        if (b.classList.contains("found")) return;
-        b.classList.add("found"); found++;
-        info.innerHTML = `<b>${f.ico} ${f.name}</b> — ${f.desc}`;
-        if (found === floors.length){
-          setStars(4, 3); addScore(10);
-          fb.className = "feedback ok";
-          fb.textContent = "🎉 Tu as compris l'analogie ! Maison = ordinateur · pièce = dossier · armoire/tiroir = sous-dossiers · feuilles = fichiers. Cette organisation s'appelle l'ARBORESCENCE (ça ressemble à un arbre 🌳).";
-          $("#n4-next").style.display = "";
-        }
+      <div class="mission">🎯 Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
+      <div class="cols2">
+        <div class="col"><h3>🏠 Dans la maison</h3><div class="col-items" id="n4-left"></div></div>
+        <div class="col"><h3>💻 Dans l'ordinateur</h3><div class="col-items" id="n4-right"></div></div>
+      </div>
+      <div class="house-info" id="n4-info">Aucune paire trouvée pour l'instant.</div>
+      <div class="feedback" id="n4-fb"></div>`;
+    const leftEl = $("#n4-left"), rightEl = $("#n4-right"), info = $("#n4-info"), fb = $("#n4-fb");
+    function place(item, target){
+      const ok = item.key === target.dataset.key;
+      if (!ok){
+        mistakes++;
+        target.classList.add("bad");
+        setTimeout(() => target.classList.remove("bad"), 400);
+        fb.className = "feedback ko";
+        fb.textContent = `❌ ${item.left} ${item.lname} ne va pas avec « ${target.querySelector(".tname").textContent} »… essaie encore !`;
+        return;
+      }
+      item.placed = true; placedCount++;
+      target.classList.add("good");
+      target.innerHTML = `<span class="tico">${item.left}</span><span class="tname">${item.lname}</span><span class="muted" style="font-size:13px">= ${target.dataset.rname}</span>`;
+      info.innerHTML = `<b>${item.left} ${item.lname}</b> = <b>${target.dataset.rname}</b> (${target.dataset.rdesc})`;
+      fb.className = "feedback ok";
+      fb.textContent = `✅ ${item.left} ${item.lname} = ${target.dataset.rname} !`;
+      sel = null;
+      draw();
+      if (placedCount === pairs.length){
+        setStars(4, mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
+        addScore(mistakes === 0 ? 10 : 5);
+        fb.className = "feedback ok";
+        fb.textContent = "🎉 Maison = ordinateur · pièce = dossier 📁 · armoire = sous-dossier · tiroir = sous-sous-dossier · feuille = fichier 📄. Cette organisation s'appelle l'ARBORESCENCE (ça ressemble à un arbre 🌳).";
+      }
+    }
+    function draw(){
+      leftEl.innerHTML = "";
+      left.forEach(item => {
+        if (item.placed) return;
+        const b = document.createElement("button");
+        b.className = "drag-item" + (sel === item ? " sel" : "");
+        b.type = "button"; b.draggable = true;
+        b.innerHTML = `<span class="big">${item.left}</span><span>${item.lname}</span>`;
+        b.addEventListener("click", () => { sel = (sel === item ? null : item); draw(); });
+        b.addEventListener("dragstart", e => { sel = item; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", item.key); } catch(_){} });
+        leftEl.appendChild(b);
       });
-      house.appendChild(b);
-    });
-    $("#n4-next").addEventListener("click", () => showLevel(5));
+      if (!left.some(i => !i.placed)) leftEl.innerHTML = `<span class="muted">Tout est parti ! 🎉</span>`;
+      rightEl.innerHTML = "";
+      right.forEach(t => {
+        const d = document.createElement("div");
+        d.className = "drop-target"; d.dataset.key = t.key; d.dataset.rname = t.rname; d.dataset.rdesc = t.rdesc;
+        if (!pairs.find(p => p.key === t.key).placed){
+          d.innerHTML = `<span class="tico">${t.right}</span><span class="tname">${t.rname}</span><span class="muted" style="font-size:13px">${t.rdesc}</span>`;
+        }
+        d.addEventListener("click", () => { if (sel) place(sel, d); });
+        d.addEventListener("dragover", e => { e.preventDefault(); d.classList.add("over"); e.dataTransfer.dropEffect = "move"; });
+        d.addEventListener("dragleave", () => d.classList.remove("over"));
+        d.addEventListener("drop", e => { e.preventDefault(); d.classList.remove("over"); if (sel) place(sel, d); });
+        rightEl.appendChild(d);
+      });
+    }
+    draw();
   }
 };
 
@@ -648,7 +683,12 @@ LEVELS[5] = {
       {name:"🍳 Cuisine", children:[
         {name:"🗄️ Buffet", children:[
           {name:"🍽️ Tiroir des assiettes"},
-          {name:"🍴 Tiroir des couverts", children:[{name:"🍴 FOURCHETTE !", win:true}]}
+          {name:"🍴 Tiroir des couverts", children:[
+            {name:"🍴 fourchette.couvert", win:true},
+            {name:"🔪 couteau.couvert"},
+            {name:"🥄 cuillere.couvert"},
+            {name:"🥄 petite-cuillere.couvert"}
+          ]}
         ]},
         {name:"🧊 Frigo", children:[{name:"🥛 Lait"}]}
       ]},
@@ -659,8 +699,7 @@ LEVELS[5] = {
       <div class="mission">🎯 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
       <div class="crumbs" id="n5-crumbs"></div>
       <div class="tree" id="n5-tree"></div>
-      <div class="feedback" id="n5-fb"></div>
-      <div class="next-row"><button class="btn green" id="n5-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
+      <div class="feedback" id="n5-fb"></div>`;
     const crumbs = $("#n5-crumbs"), treeEl = $("#n5-tree"), fb = $("#n5-fb");
     function drawCrumbs(){ crumbs.innerHTML = path.map((p,i) => `<span class="${i===path.length-1?"cur":""}">${esc(p)}</span>`).join('<span class="sep">›</span>'); }
     function drawNode(node, container, prefix){
@@ -675,8 +714,7 @@ LEVELS[5] = {
         if (node.win){
           won = true; setStars(5,3); addScore(10);
           fb.className = "feedback ok";
-          fb.textContent = "🍴 Trouvée ! Le chemin était : " + here.join(" › ") + ". Dans l'ordinateur, ce chemin s'appelle l'ADRESSE du fichier. Grâce aux dossiers de base, on trouve (presque) tout, tout seul !";
-          $("#n5-next").style.display = "";
+          fb.textContent = "🍴 Trouvée ! Le chemin était : " + here.join(" › ") + ". Remarque le « .couvert » après le point dans « fourchette.couvert » : c'est l'EXTENSION, comme .jpg ou .mp3 ! Dans l'ordinateur, ce chemin s'appelle l'ADRESSE du fichier. Grâce aux dossiers de base, on trouve (presque) tout, tout seul !";
           return;
         }
         if (isFolder){
@@ -693,7 +731,6 @@ LEVELS[5] = {
     }
     drawNode(tree, treeEl);
     drawCrumbs();
-    $("#n5-next").addEventListener("click", () => showLevel(6));
   }
 };
 </script>
@@ -760,6 +797,14 @@ function renderDeskIcons(){
     b.addEventListener("click", () => { $$(".desk-ico").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); });
     el.appendChild(b);
   });
+  const bureau = SIM.pc && findIn(SIM.pc, "Bureau");
+  (bureau ? bureau.children.filter(c => c.type === "file") : []).forEach(f => {
+    const b = document.createElement("button");
+    b.className = "desk-ico"; b.type = "button";
+    b.innerHTML = `<span class="di">${fileIcon(f)}</span>${esc(f.name)}.${f.ext}`;
+    b.addEventListener("dblclick", () => { SIM.inTrash = false; SIM.path = [bureau]; openWin("win-explorer"); renderDesktop(); });
+    el.appendChild(b);
+  });
 }
 function renderMissionBar(){
   let bar = $("#mission-bar");
@@ -778,7 +823,12 @@ function renderNav(){
     const d = document.createElement("div");
     d.className = "nitem" + ((!isTrash && !SIM.inTrash && SIM.path[SIM.path.length-1] === node && SIM.path.length) || (isTrash && SIM.inTrash) ? " cur" : "");
     d.innerHTML = `<span>${isTrash ? "🗑️" : fileIcon(node)}</span><span>${esc(node.name)}</span>`;
-    d.addEventListener("click", () => { SIM.inTrash = !!isTrash; SIM.path = []; if (!isTrash){ let p = []; let n = node; while (n !== SIM.pc){ p.unshift(n); n = parentOf(n); } SIM.path = p; if (SIM.onFolderClick) SIM.onFolderClick(node); } SIM.sel = null; renderDesktop(); });
+    d.addEventListener("click", () => {
+      if (!isTrash && SIM.sel && SIM.sel.type === "file" && node.type === "folder" && node !== SIM.pc){
+        moveNode(SIM.sel, node); SIM.sel = null; afterChange(); return;
+      }
+      SIM.inTrash = !!isTrash; SIM.path = []; if (!isTrash){ let p = []; let n = node; while (n !== SIM.pc){ p.unshift(n); n = parentOf(n); } SIM.path = p; if (SIM.onFolderClick) SIM.onFolderClick(node); } SIM.sel = null; renderDesktop();
+    });
     d.addEventListener("contextmenu", e => { e.preventDefault(); showCtx(e.clientX, e.clientY, node, true); });
     d.addEventListener("dragover", e => { if (node.type === "folder"){ e.preventDefault(); d.style.background = "#d3e3fd"; } });
     d.addEventListener("dragleave", () => d.style.background = "");
@@ -786,7 +836,7 @@ function renderNav(){
     const wrap = document.createElement("div");
     wrap.appendChild(d);
     const kids = document.createElement("div"); kids.className = "nkids";
-    (node.children||[]).forEach(c => kids.appendChild(mk(c, depth+1, false)));
+    (node.children||[]).filter(c => c.type === "folder").forEach(c => kids.appendChild(mk(c, depth+1, false)));
     wrap.appendChild(kids);
     return wrap;
   };
@@ -823,12 +873,15 @@ function renderGrid(){
     b.type = "button";
     b.draggable = true;
     b.innerHTML = `<span class="fi">${fileIcon(n)}</span><span>${esc(n.name)}${n.type==="file" ? "."+n.ext : ""}</span>`;
-    b.addEventListener("click", () => { SIM.sel = n; renderDesktop(); });
+    b.addEventListener("click", () => {
+      if (n.type === "folder" && SIM.sel && SIM.sel.type === "file" && SIM.sel !== n){ moveNode(SIM.sel, n); SIM.sel = null; afterChange(); return; }
+      SIM.sel = n; renderDesktop();
+    });
     b.addEventListener("dblclick", () => {
       if (n.type === "folder"){ if (SIM.onFolderClick){ SIM.onFolderClick(n); return; } SIM.inTrash = false; SIM.path.push(n); SIM.sel = null; renderDesktop(); }
     });
     b.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); SIM.sel = n; showCtx(e.clientX, e.clientY, n, false); });
-    b.addEventListener("dragstart", e => { SIM.dragNode = n; b.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; });
+    b.addEventListener("dragstart", e => { SIM.dragNode = n; b.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", n.name + "." + (n.ext||"")); } catch(_){} });
     b.addEventListener("dragend", () => { SIM.dragNode = null; renderDesktop(); });
     if (n.type === "folder"){
       b.addEventListener("dragover", e => { e.preventDefault(); b.classList.add("drop-ok"); e.dataTransfer.dropEffect = "move"; });
@@ -932,7 +985,8 @@ function startSim(level, setup, mission){
   $("#screen-home").style.display = "none";
   $("#screen-level").style.display = "";
   $("#desktop").classList.add("on");
-  $("#lvl-title").textContent = LEVELS[level].icon + " " + LEVELS[level].title;
+  $("#lvl-title").textContent = "Exercice " + level + "/10 — " + LEVELS[level].icon + " " + LEVELS[level].title;
+  $("#next-row").style.display = "none";
   $("#lvl-hint").textContent = LEVELS[level].hint;
   $("#lvl-stage").innerHTML = "";
   openWin("win-explorer");
@@ -950,14 +1004,14 @@ function simDone(level, stars, pts, msg){
 /* ================= NIVEAU 6 : les pièces de base (quiz clic) ================= */
 LEVELS[6] = {
   icon: "🧭", title: "Les pièces de base de l'ordinateur", desc: "Bureau, Téléchargements, Documents…",
-  hint: "Dans l'explorateur ci-dessous, clique sur le bon dossier pour chaque question.",
+  hint: "Dans l'explorateur ci-dessous, clique (ou double-clique) sur le bon dossier pour chaque question. Parfois, plusieurs réponses sont possibles !",
   render(stage){
     const qs = [
-      {q:"Où ranges-tu une photo (.jpg) ?", a:"Images"},
-      {q:"Où ranges-tu une musique (.mp3) ?", a:"Musique"},
-      {q:"Où ranges-tu un devoir texte (.docx) ?", a:"Documents"},
-      {q:"Où ranges-tu une vidéo (.mp4) ?", a:"Vidéos"},
-      {q:"Un fichier téléchargé sur internet arrive d'abord où ?", a:"Téléchargements"}
+      {q:"Où ranges-tu une photo (.jpg) ? (2 bonnes réponses possibles)", a:["Images","Documents"]},
+      {q:"Où ranges-tu une musique (.mp3) ?", a:["Musique"]},
+      {q:"Où ranges-tu un devoir texte (.docx) ?", a:["Documents"]},
+      {q:"Où ranges-tu une vidéo (.mp4) ?", a:["Vidéos"]},
+      {q:"Un fichier téléchargé sur internet arrive d'abord où ?", a:["Téléchargements"]}
     ];
     let qi = 0, mistakes = 0;
     startSim(6, () => {}, {
@@ -967,15 +1021,14 @@ LEVELS[6] = {
     SIM.onFolderClick = node => {
       if (node === SIM.pc || node === SIM.corbeille || node.type !== "folder") return;
       const cur = qs[qi];
-      if (node.name === cur.a){
+      if (cur.a.includes(node.name)){
         addScore(4);
         qi++;
         if (qi < qs.length){
-          SIM.mission.text = "✅ " + cur.a + " ! Question suivante : " + qs[qi].q;
+          SIM.mission.text = "✅ " + node.name + " ! Question suivante : " + qs[qi].q;
           renderMissionBar();
         } else {
           simDone(6, mistakes === 0 ? 3 : 2, 10, "Tu connais les dossiers de base ! Bureau 🖥️ (presque vide), Téléchargements ⬇️ (à vider), Documents 📑, Images 🖼️, Musique 🎵, Vidéos 🎬.");
-          $("#back-btn").onclick = () => showHome();
         }
       } else {
         mistakes++;
@@ -989,7 +1042,7 @@ LEVELS[6] = {
 /* ================= NIVEAU 7 : range le bazar ================= */
 LEVELS[7] = {
   icon: "🧹", title: "Range le bazar !", desc: "Glisse les fichiers dans les bons dossiers",
-  hint: "Des fichiers traînent sur le Bureau et dans Téléchargements. Glisse chaque fichier (cliquer-glisser) dans le bon dossier.",
+  hint: "Des fichiers traînent en vrac sur le Bureau 🖥️ (tu les vois en arrière-plan, et aussi en ouvrant le dossier Bureau) et dans Téléchargements ⬇️. Glisse chaque fichier sur le bon dossier — ou bien clique le fichier, puis clique le dossier.",
   render(stage){
     const targets = {
       "photo_vacances.jpg": "Images", "image_meme.png": "Images",
@@ -1181,7 +1234,6 @@ LEVELS[10] = {
 };
 
 /* ================= INIT ================= */
-applyTheme();
 renderHome();
 renderScore();
 showHome();
