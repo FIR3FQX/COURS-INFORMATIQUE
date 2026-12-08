@@ -103,7 +103,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sorted-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;align-content:flex-start}
 .cat .ext-card{min-width:0;padding:1px 5px;border-radius:6px;display:inline-flex;flex-direction:row;font-size:14px;cursor:inherit}
 .cat .ext-card .eico{font-size:15px}
-.mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-top:16px;font-weight:700}
+.err-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:12px 20px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;max-width:min(640px,92vw);text-align:center}
+.err-toast.on{display:block}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -611,7 +613,7 @@ LEVELS[2] = {
 /* ================= NIVEAU 3 : tri des extensions (mode mystère) ================= */
 LEVELS[3] = {
   icon: "🕵️", title: "Le grand tri des extensions", desc: "Classe les extensions, même sans icône !",
-  hint: "Classe chaque extension dans sa catégorie. Mode mystère : les icônes sont cachées (❓) — réussir sans les voir rapporte le DOUBLE des points !",
+  hint: "",
   render(stage){
     const cats = [
       {id:"doc", name:"📑 Documents", exts:["txt","docx","pdf","odt","csv"]},
@@ -626,12 +628,8 @@ LEVELS[3] = {
     files.sort(() => Math.random() - .5);
     let sel = null, dragged = null, mistakes = 0, revealed = false;
     stage.innerHTML = `
-      <div class="mystery">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
-      Glisse chaque extension dans sa catégorie SANS voir les icônes → <b>score doublé (×2)</b> !
-      <button class="btn sun" id="n3-reveal" type="button" style="margin-left:10px;visibility:hidden">👀 Révéler les icônes</button></div>
       <div class="sort-guidance">
         <div class="mission">🎯 Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
-        <p class="feedback" id="n3-error" role="status"></p>
       </div>
       <div class="sort-wrap">
         <div>
@@ -643,7 +641,23 @@ LEVELS[3] = {
           <div class="cats" id="n3-cats"></div>
         </div>
       </div>
-      <div class="feedback" id="n3-fb" role="status"></div>`;
+      <div class="mystery">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
+      Les classer SANS voir les icônes rapporte le <b>score doublé (×2)</b> !
+      <button class="btn sun" id="n3-reveal" type="button" style="margin-left:10px;visibility:hidden">👀 Révéler les icônes</button></div>
+      <div class="feedback" id="n3-fb" role="status"></div>
+      <div class="err-toast" id="n3-error" role="alert"></div>
+      <div class="modal" id="n3-confirm">
+        <div class="dlg" style="width:min(480px,100%)">
+          <div class="dlg-head"><span>👀 Révéler les icônes ?</span><span class="sp"></span></div>
+          <div class="dlg-body" style="display:block;padding:16px">
+            <p style="margin:0;font-weight:700">En continuant SANS révéler, bien classer toutes les extensions rapporte le <b>double de points (×2)</b> !<br>Es-tu sûr de vouloir voir les icônes maintenant ?</p>
+          </div>
+          <div class="dlg-foot">
+            <button class="btn-w" id="n3-keep" type="button">Non, continuer sans révéler</button>
+            <button class="btn-w primary" id="n3-do-reveal" type="button">Oui, révéler</button>
+          </div>
+        </div>
+      </div>`;
     const bank = $("#n3-bank"), catsEl = $("#n3-cats"), fb = $("#n3-fb"), error = $("#n3-error");
     const reveal = $("#n3-reveal");
     function cName(id){ const c = cats.find(x => x.id === id); return c ? c.name : id; }
@@ -653,11 +667,13 @@ LEVELS[3] = {
       reveal.style.visibility = "visible";
       if (f.cat !== catId){
         mistakes++;
-        error.classList.add("ko");
         error.textContent = `❌ .${f.ext} n’appartient pas à « ${cName(catId)} ». Cherche ce que contient ce type de fichier.`;
+        error.classList.add("on");
         return;
       }
       f.placed = true;
+      error.classList.remove("on");
+      error.textContent = "";
       sel = null;
       draw();
       if (focus) catsEl.querySelector(`[data-cat="${catId}"] button`).focus({preventScroll:true});
@@ -720,7 +736,12 @@ LEVELS[3] = {
         ? `🤯 INCROYABLE ! Tu as tout classé SANS voir les icônes → <b>score ×2</b> (+40 ⭐) !<br>Les vraies extensions : .txt .docx .pdf .odt .csv = documents · .jpg .png .gif .svg = images · .mp3 .wav = audio · .mp4 .avi .mov = vidéo · .zip .exe = autres.`
         : `🎉 Bien joué ! ${mistakes === 0 ? "Sans aucune erreur !" : mistakes + " erreur(s)."} ${revealed ? "(tu as utilisé les icônes, c'est très bien aussi !)" : ""}`;
     }
-    reveal.addEventListener("click", () => { revealed = true; reveal.disabled = true; draw(); });
+    reveal.addEventListener("click", () => { $("#n3-confirm").classList.add("on"); });
+    $("#n3-keep").addEventListener("click", () => { $("#n3-confirm").classList.remove("on"); });
+    $("#n3-do-reveal").addEventListener("click", () => {
+      $("#n3-confirm").classList.remove("on");
+      revealed = true; reveal.disabled = true; draw();
+    });
     draw();
   }
 };
