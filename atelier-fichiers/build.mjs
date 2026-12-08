@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-const read = name => readFile(new URL(name, import.meta.url), 'utf8');
+const read = async name => (await readFile(new URL(name, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
 const scripts = ['model.js', 'data.js', 'gestures.js', 'activities.js', 'app.js'];
 const [page, styles, ...sources] = await Promise.all([
   read('page.html'), read('style.css'), ...scripts.map(read)

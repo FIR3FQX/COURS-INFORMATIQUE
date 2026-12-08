@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 
-const read = name => readFile(new URL(name, import.meta.url), 'utf8');
+const read = async name => (await readFile(new URL(name, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
 const sandbox = createContext({});
 for (const name of ['model.js', 'data.js']) {
   runInContext('(() => {' + await read(name) + '})();', sandbox, { filename: name });
