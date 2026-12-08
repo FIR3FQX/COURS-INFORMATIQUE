@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .level-head h2{font-size:clamp(24px,4vw,34px)}
 .level-head .hint{opacity:.92;flex:1 1 260px}
 .stage{background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,30px);box-shadow:0 8px 0 rgba(0,0,0,.18)}
-.mission{background:light-dark(#fff8e1,#3a2f14);border:2px dashed var(--sun);border-radius:16px;padding:12px 16px;font-weight:700;margin-bottom:18px}
+.mission{position:sticky;top:10px;z-index:30;background:light-dark(#fff8e1,#3a2f14);border:3px solid var(--sun);border-radius:16px;padding:12px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 6px 16px rgba(0,0,0,.22);font-size:18px}
 .feedback{border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700;display:none}
 .feedback.ok{display:block;background:light-dark(#e2f6ea,#123a26);color:light-dark(#0d6b38,#7fe0a8)}
 .feedback.ko{display:block;background:light-dark(#fdeaea,#4a1d20);color:light-dark(#b3262b,#ff9a9d)}
@@ -525,8 +525,8 @@ LEVELS[3] = {
     let sel = null, mistakes = 0;
     stage.innerHTML = `
       <div class="mystery">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
-      Classe-les tous SANS voir les icônes → <b>score doublé (×2)</b> !
-      <button class="btn sun" id="n3-reveal" type="button" style="margin-left:10px">👀 Révéler les icônes</button></div>
+      Glisse chaque extension dans sa catégorie SANS voir les icônes → <b>score doublé (×2)</b> !
+      <button class="btn sun" id="n3-reveal" type="button" style="margin-left:10px;display:none">👀 Révéler les icônes</button></div>
       <div class="mission">🎯 Mission : clique sur une extension, puis sur sa catégorie (Documents, Images, Audio, Vidéo ou Autres).</div>
       <div class="sort-wrap">
         <div>
@@ -541,14 +541,29 @@ LEVELS[3] = {
       <div class="feedback" id="n3-fb"></div>
       <div class="next-row"><button class="btn green" id="n3-next" style="display:none" type="button">Niveau suivant ➜</button></div>`;
     const bank = $("#n3-bank"), catsEl = $("#n3-cats"), fb = $("#n3-fb");
+    function cName(id){ const c = cats.find(x => x.id === id); return c ? c.name : id; }
+    function place(f, catId){
+      f.placed = true;
+      const ok = f.cat === catId;
+      if (!ok) mistakes++;
+      fb.className = "feedback " + (ok ? "ok" : "ko");
+      fb.textContent = ok ? `✅ .${f.ext} → ${cName(catId)}` : `❌ .${f.ext} n'est pas dans « ${cName(catId)} »… essaie une autre catégorie !`;
+      if (!state.revealed) $("#n3-reveal").style.display = "";
+      sel = null;
+      draw();
+      if (files.every(x => x.placed)) finish();
+    }
     function draw(){
       bank.innerHTML = "";
       files.forEach((f, i) => {
         if (f.placed) return;
         const b = document.createElement("button");
         b.className = "ext-card" + (sel === i ? " sel" : "");
+        b.type = "button";
+        b.draggable = true;
         b.innerHTML = `<span class="eico">${state.revealed ? icoMap[f.ext] : "❓"}</span><span>.${f.ext}</span>`;
         b.addEventListener("click", () => { sel = (sel === i ? null : i); draw(); });
+        b.addEventListener("dragstart", e => { sel = i; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(i)); } catch(_){} });
         bank.appendChild(b);
       });
       if (!files.some(f => !f.placed)) bank.innerHTML = `<span class="muted">Tout est classé ! 🎉</span>`;
@@ -559,19 +574,11 @@ LEVELS[3] = {
         const placed = files.filter(f => f.placed && f.cat === c.id);
         d.innerHTML = `<h4>${c.name}</h4>` + (placed.length
           ? placed.map(f => `<div class="ext-card"><span class="eico">${state.revealed ? icoMap[f.ext] : "❓"}</span><span>.${f.ext}</span></div>`).join("")
-          : `<div class="drop-hint">dépose ici</div>`);
-        d.addEventListener("click", () => {
-          if (sel === null) return;
-          const f = files[sel];
-          f.placed = true;
-          const ok = f.cat === c.id;
-          if (!ok) mistakes++;
-          fb.className = "feedback " + (ok ? "ok" : "ko");
-          fb.textContent = ok ? `✅ .${f.ext} → ${c.name}` : `❌ .${f.ext} n'est pas dans « ${c.name} »… essaie une autre catégorie !`;
-          sel = null;
-          draw();
-          if (files.every(f => f.placed)) finish();
-        });
+          : `<div class="drop-hint">glisse ou clique ici</div>`);
+        d.addEventListener("click", () => { if (sel !== null) place(files[sel], c.id); });
+        d.addEventListener("dragover", e => { e.preventDefault(); d.classList.add("over"); e.dataTransfer.dropEffect = "move"; });
+        d.addEventListener("dragleave", () => d.classList.remove("over"));
+        d.addEventListener("drop", e => { e.preventDefault(); d.classList.remove("over"); if (sel !== null) place(files[sel], c.id); });
         catsEl.appendChild(d);
       });
     }
