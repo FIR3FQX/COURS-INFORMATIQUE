@@ -49,10 +49,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* ---- zone de niveau ---- */
 .level-head{display:flex;align-items:center;gap:14px;color:var(--ink);flex-wrap:wrap;margin-bottom:16px}
+.lvl-titles{flex:1 1 100%}
+.level-head h2{font-size:clamp(26px,4vw,36px)}
+.level-head .hint{display:block;margin:6px 0 0;color:var(--muted);font-size:16.5px;font-weight:600;max-width:78ch}
 .level-head h2{font-size:clamp(24px,4vw,34px)}
-.level-head .hint{opacity:.92;flex:1 1 260px}
 .stage{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 #e0d9cb}
-.mission{position:sticky;top:10px;z-index:30;background:#fff8e1;border:3px solid var(--sun);border-radius:16px;padding:12px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 6px 16px rgba(0,0,0,.22);font-size:18px}
+.mission{position:sticky;top:10px;z-index:30;background:var(--accent);color:#fff;border-radius:14px;padding:13px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 3px 0 #0b544e;font-size:18px}
 .feedback{border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700;display:none}
 .feedback.ok{display:block;background:#e2f6ea;color:#0d6b38}
 .feedback.ko{display:block;background:#fdeaea;color:#b3262b}
@@ -198,8 +200,9 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 .vcard{background:var(--chrome2);border:2px solid var(--line);border-radius:16px;padding:14px}
 .vcard b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;margin-bottom:4px}
 .vcard .vico{font-size:26px}
-.big-score{font:800 clamp(40px,8vw,64px) "Baloo 2",sans-serif;color:var(--sun);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.big-score{font:800 clamp(40px,8vw,64px) "Baloo 2",sans-serif;color:var(--sun)}
 .center{text-align:center}
+.stars-total{font-size:clamp(14px,2.4vw,22px);letter-spacing:2px;line-height:1.6;word-break:break-all;max-width:620px;margin:6px auto 0}
 .muted{color:var(--muted)}
 </style>
 </head>
@@ -221,18 +224,17 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
       </div>
     </div>
     <div class="grid" id="level-grid"></div>
-    <div class="foot">
-      <span>💡 Astuce : sur un ordinateur, on dit <b>dossier</b> (📁) et <b>fichier</b> (📄). « Farde » et « feuille », c'est juste une image pour comparer avec une maison.</span>
-    </div>
   </div>
 
   <!-- ============ ECRAN NIVEAU ============ -->
   <div id="screen-level" style="display:none">
     <div class="level-head">
       <button class="btn ghost" id="back-btn" type="button">← Menu</button>
-      <h2 id="lvl-title"></h2>
-      <span class="hint" id="lvl-hint"></span>
       <span class="score-chip" id="lvl-score">⭐ 0</span>
+      <div class="lvl-titles">
+        <h2 id="lvl-title"></h2>
+        <span class="hint" id="lvl-hint"></span>
+      </div>
     </div>
     <div class="stage" id="lvl-stage"></div>
     <div class="next-row" id="next-row" style="display:none;margin-top:16px">
@@ -380,7 +382,7 @@ function renderHome(){
 "use strict";
 /* ================= NIVEAU 1 : farde ou feuille ================= */
 LEVELS[1] = {
-  icon: "📁", title: "Farde ou feuille ?", desc: "Dossier = farde, fichier = feuille",
+  icon: "📁", title: "Farde ou feuille ?", desc: "Farde = dossier · feuille = fichier (synonymes)",
   hint: "Classe chaque icône : est-ce un DOSSIER (farde 📁) ou un FICHIER (feuille 📄) ?",
   render(stage){
     const items = [
@@ -428,7 +430,7 @@ LEVELS[1] = {
         setStars(1, mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
         addScore(mistakes === 0 ? 10 : 5);
         fb.className = "feedback ok";
-        fb.textContent = "🎉 Bravo ! Rappel : sur l'ordinateur, on dit vraiment DOSSIER et FICHIER. Farde et feuille, c'était juste pour comparer avec une maison.";
+        fb.textContent = "🎉 Bravo ! À retenir : farde et feuille sont des SYNONYMES — farde = dossier 📁, feuille = fichier 📄.";
       }
     }));
     draw();
@@ -811,7 +813,7 @@ function renderMissionBar(){
   if (!bar){
     bar = document.createElement("div");
     bar.id = "mission-bar";
-    bar.style.cssText = "position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:#fff8e1;border:2px dashed #ffc93c;border-radius:14px;padding:8px 18px;font-weight:800;color:#152238;max-width:80%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+    bar.style.cssText = "position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:#0f766e;color:#fff;border-radius:12px;padding:10px 20px;font-weight:800;max-width:82%;text-align:center;box-shadow:0 3px 0 #0b544e";
     $("#desktop").appendChild(bar);
   }
   bar.innerHTML = SIM.mission ? "🎯 " + SIM.mission.text : "";
@@ -1099,7 +1101,10 @@ LEVELS[8] = {
     }
     function check(){
       const s = steps();
-      SIM.mission.text = "🎯 À faire : " + s.map(x => (x.ok ? "✅" : "⬜") + " " + x.label.replace(/^[^ ]+ /,"")).join("  ·  ");
+      const done = s.filter(x => x.ok);
+      const cur = s.find(x => !x.ok);
+      SIM.mission.text = "🎯 Étape " + (done.length + 1) + "/" + s.length + " : " + (cur ? cur.label : "") +
+        (done.length ? "<br><span style='opacity:.85;font-size:13px'>✅ " + done.map(x => x.label.replace(/^[^ ]+ /, "")).join(" · ") + "</span>" : "");
       renderMissionBar();
       if (s.every(x => x.ok)) simDone(8, 3, 20, "Tu sais créer, renommer, supprimer et utiliser la Corbeille — comme la poubelle de la maison ! 🗑️");
     }
@@ -1222,7 +1227,7 @@ LEVELS[10] = {
       <div class="mission center">🎉 Tu as terminé la Maison des dossiers !</div>
       <div class="center">
         <div class="big-score">⭐ ${state.score}</div>
-        <div class="stars" style="font-size:34px">${"★".repeat(totalStars)}<span class="off">${"★".repeat(Math.max(0,30-totalStars))}</span></div>
+        <div class="stars stars-total">${"★".repeat(totalStars)}<span class="off">${"★".repeat(Math.max(0,30-totalStars))}</span></div>
         ${state.mysteryBonus ? `<p style="font-weight:800;color:var(--green)">🤯 Bonus mode mystère obtenu : extensions classées sans les icônes, score ×2 !</p>` : ""}
       </div>
       <h3 style="margin:18px 0 4px">🗂️ Ta carte vocabulaire</h3>
