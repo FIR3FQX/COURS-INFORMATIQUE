@@ -126,15 +126,18 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .sim-side li.ok .box{background:#15803d;border-color:#15803d}
 #desktop.has-side #win-explorer{left:2%;width:72%}
 #desktop.has-side #win-notepad{left:8%;width:60%}
-.brief-card{width:min(480px,94vw);color:#fffdf2;border:0;overflow:hidden}
-.brief-card .dlg-head{font-size:20px;font-weight:900;background:transparent;color:#fffdf2;border-bottom:1px solid rgba(255,253,242,.25)}
-.brief-card .dlg-body{background:transparent}
-.brief-card .dlg-foot{background:transparent;border-top:1px solid rgba(255,253,242,.25)}
-.brief-card .btn-w.primary{background:#ffd675;border-color:#ffd675;color:#263226}
-#brief-icon{font-size:64px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
-#brief-learn{font-size:15px;color:#f1f0df;font-weight:700;margin:6px 0 0}
-#brief-text{font-size:19px;font-weight:600;margin:14px 0 0;line-height:1.5;color:#fffdf2}
-#brief-meta{display:inline-block;background:rgba(255,253,242,.18);color:#fffdf2;border:1px solid rgba(255,253,242,.35);border-radius:999px;padding:6px 16px;font-weight:800;font-size:13.5px;margin-top:16px}
+.brief-card{width:min(500px,94vw);background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:22px;overflow:hidden;position:relative}
+.brief-art{position:relative;height:148px;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
+.brief-art::before{content:"";position:absolute;inset:0;opacity:.5;background:radial-gradient(circle, var(--brief-dots,#c0cdb0) 1px, transparent 1.4px) 2px 2px/16px 16px;-webkit-mask-image:radial-gradient(ellipse, black, transparent 74%);mask-image:radial-gradient(ellipse, black, transparent 74%)}
+.brief-art .b-ico{position:absolute;display:grid;place-items:center;font-size:42px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.brief-head{padding:2px 28px 0;font-size:22px;font-weight:900;letter-spacing:-.3px}
+.brief-body{padding:8px 28px 18px}
+#brief-learn{font-size:14.5px;color:#e9e4d2;font-weight:700;margin:0 0 8px}
+#brief-text{font-size:19px;font-weight:600;margin:0;line-height:1.5;color:#fffdf2}
+#brief-meta{display:inline-block;background:rgba(255,253,242,.16);color:#fffdf2;border:1px solid rgba(255,253,242,.35);border-radius:999px;padding:6px 16px;font-weight:800;font-size:13px;margin-top:14px}
+.brief-foot{padding:0 28px 24px}
+.brief-go{background:#ffd675;color:#263226;border:0;border-radius:12px;padding:12px 24px;font-weight:800;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
+.brief-go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -364,15 +367,15 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 <!-- menu contextuel -->
 <div class="modal" id="brief-overlay">
   <div class="dlg brief-card">
-    <div class="dlg-head"><span id="brief-title"></span><span class="sp"></span></div>
-    <div class="dlg-body" style="display:block;padding:22px;text-align:center">
-      <div id="brief-icon"></div>
+    <div class="brief-art" id="brief-art"></div>
+    <div class="brief-head"><span id="brief-title"></span></div>
+    <div class="brief-body">
       <p id="brief-learn"></p>
       <p id="brief-text"></p>
       <p><span id="brief-meta"></span></p>
     </div>
-    <div class="dlg-foot" style="justify-content:center">
-      <button class="btn-w primary" id="brief-go" type="button" style="font-size:18px;padding:12px 26px">J'ai compris, c'est parti ! ➜</button>
+    <div class="brief-foot">
+      <button class="brief-go" id="brief-go" type="button">J'ai compris, c'est parti ! ➜</button>
     </div>
   </div>
 </div>
@@ -484,15 +487,33 @@ function showLevel(n){
 }
 $("#back-btn").addEventListener("click", showHome);
 const BRIEF_THEMES = {
-  1:["#0f766e","#134e4a"], 2:["#b45309","#7c2d12"], 3:["#be123c","#881337"], 4:["#1d4ed8","#1e3a8a"],
-  5:["#a21caf","#701a75"], 6:["#0369a1","#0c4a6e"], 7:["#a16207","#713f12"], 8:["#0891b2","#164e63"],
-  9:["#525252","#171717"], 10:["#15803d","#14532d"], 11:["#7c3aed","#4c1d95"]
+  1:["#17483e","#386b54","#c0cdb0"], 2:["#4a2c12","#7a4a24","#e8c9a0"], 3:["#6e1423","#a13a4d","#e8b7c0"],
+  4:["#1e3a8a","#3b5fc0","#b9c8ee"], 5:["#5b21b6","#8b4fd8","#dcc7f5"], 6:["#0c4a6e","#1273a3","#b3d9ee"],
+  7:["#713f12","#a87b1f","#eed9a8"], 8:["#164e63","#1f7a99","#b3e0ea"], 9:["#262626","#4d4d4d","#c9c9c9"],
+  10:["#14532d","#22803f","#bfe3c8"], 11:["#4c1d95","#7a3fc0","#d9c8f5"]
 };
+const BRIEF_ICONS = {
+  1:["📁","📄"], 2:["🏠","🗄️","🧺"], 3:["🍳","🍴","🥄"], 4:["🏷️","📇","🔍"], 5:["❓","🗂️","📦"],
+  6:["🖥️","📁","⬇️"], 7:["🧹","📦","🗂️"], 8:["🛠️","✏️","📁"], 9:["🗑️","♻️","📄"], 10:["📝","💾","🗂️"], 11:["🏆","📚","🧠"]
+};
+const BRIEF_POS = [["16%","18%","-14deg","52px"],["46%","4%","10deg","46px"],["74%","30%","16deg","40px"]];
 function showBrief(n, icon, title, text, learn, meta){
-  const theme = BRIEF_THEMES[n] || ["#0f766e","#134e4a"];
+  const theme = BRIEF_THEMES[n] || BRIEF_THEMES[1];
   const card = document.querySelector("#brief-overlay .brief-card");
-  card.style.background = "linear-gradient(135deg, " + theme[0] + " 0%, " + theme[1] + " 100%)";
-  $("#brief-icon").textContent = icon;
+  card.style.setProperty("--brief-bg", theme[0]);
+  card.style.setProperty("--brief-halo", theme[1]);
+  card.style.setProperty("--brief-dots", theme[2]);
+  const art = $("#brief-art");
+  const icons = BRIEF_ICONS[n] || [icon];
+  art.innerHTML = "";
+  icons.slice(0, 3).forEach((ic, i) => {
+    const d = document.createElement("div");
+    d.className = "b-ico";
+    const pos = BRIEF_POS[i];
+    d.style.left = pos[0]; d.style.top = pos[1]; d.style.transform = "rotate(" + pos[2] + ")"; d.style.fontSize = pos[3];
+    d.textContent = ic;
+    art.appendChild(d);
+  });
   $("#brief-title").textContent = title;
   $("#brief-learn").textContent = learn || "";
   $("#brief-text").textContent = text || "Bienvenue dans cet exercice !";
@@ -727,7 +748,7 @@ LEVELS[4] = {
 /* ================= NIVEAU 3 : tri des extensions (mode mystère) ================= */
 LEVELS[5] = {
   icon: "🕵️", title: "Quelle est cette extension ?", desc: "Classe les extensions, même sans icône !",
-  meta: "⏱ ~12 min · Difficulté ●●○",
+  meta: "⏱ ~12 min · Difficulté ●●●",
   hint: "",
   render(stage){
     const cats = [
@@ -767,11 +788,11 @@ LEVELS[5] = {
         <div class="dlg" style="width:min(480px,100%)">
           <div class="dlg-head"><span>👀 Révéler les icônes ?</span><span class="sp"></span></div>
           <div class="dlg-body" style="display:block;padding:16px">
-            <p style="margin:0;font-weight:700">En continuant SANS révéler, tu relèves le défi des plus forts — et c'est très valorisant !<br>Es-tu sûr de vouloir voir les icônes maintenant ?</p>
+            <p style="margin:0;font-weight:700;font-size:16px">Es-tu sûr de vouloir voir les icônes maintenant ?</p>
           </div>
           <div class="dlg-foot">
-            <button class="btn-w" id="n3-keep" type="button">Non, continuer sans révéler</button>
-            <button class="btn-w primary" id="n3-do-reveal" type="button">Oui, révéler</button>
+            <button class="btn-w" id="n3-keep" type="button" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent)">Non, je reste en mode mystère</button>
+            <button class="btn-w primary" id="n3-do-reveal" type="button" style="background:var(--accent);border-color:var(--accent)">Oui, les révéler</button>
           </div>
         </div>
       </div>`;
