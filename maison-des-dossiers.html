@@ -125,18 +125,19 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .sim-side li.ok{color:#15803d}
 .sim-side li.ok .box{background:#15803d;border-color:#15803d}
 
-.brief-card{width:min(500px,94vw);background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:22px;overflow:hidden;position:relative}
-.brief-art{position:relative;height:148px;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
-.brief-art::before{content:"";position:absolute;inset:0;opacity:.5;background:radial-gradient(circle, var(--brief-dots,#c0cdb0) 1px, transparent 1.4px) 2px 2px/16px 16px;-webkit-mask-image:radial-gradient(ellipse, black, transparent 74%);mask-image:radial-gradient(ellipse, black, transparent 74%)}
-.brief-art .b-ico{position:absolute;display:grid;place-items:center;font-size:42px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
-.brief-head{padding:2px 28px 0;font-size:22px;font-weight:900;letter-spacing:-.3px}
-.brief-body{padding:8px 28px 18px}
-#brief-learn{font-size:14.5px;color:#e9e4d2;font-weight:700;margin:0 0 8px}
-#brief-text{font-size:19px;font-weight:600;margin:0;line-height:1.5;color:#fffdf2}
-#brief-meta{display:inline-block;background:rgba(255,253,242,.16);color:#fffdf2;border:1px solid rgba(255,253,242,.35);border-radius:999px;padding:6px 16px;font-weight:800;font-size:13px;margin-top:14px}
-.brief-foot{padding:0 28px 24px}
-.brief-go{background:#ffd675;color:#263226;border:0;border-radius:12px;padding:12px 24px;font-weight:800;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
+.brief-card{width:min(640px,94vw);display:flex;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
+.brief-main{flex:1;padding:26px 28px;text-align:left;min-width:0}
+.brief-eyebrow{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--brief-accent,#e8cc80)}
+.brief-title{font-size:29px;font-weight:900;letter-spacing:-.4px;margin:8px 0 10px;color:#fffdf2;line-height:1.1}
+#brief-text{font-size:17.5px;font-weight:600;line-height:1.5;color:#fffdf2;margin:0}
+.brief-actions{display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap}
+.brief-go{background:var(--brief-accent,#e8cc80);color:#263226;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16.5px;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
 .brief-go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+#brief-meta{font-size:13px;font-weight:800;color:var(--brief-accent,#e8cc80)}
+.brief-art{width:190px;flex:none;position:relative;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
+.brief-art::before{content:"";position:absolute;inset:0;opacity:.55;background:radial-gradient(circle, var(--brief-dots,#c0cdb0) 1px, transparent 1.4px) 2px 2px/15px 15px;-webkit-mask-image:radial-gradient(ellipse, black, transparent 76%);mask-image:radial-gradient(ellipse, black, transparent 76%)}
+.brief-art .b-ico{position:absolute;display:grid;place-items:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+@media(max-width:560px){.brief-art{display:none}}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -366,16 +367,16 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 <!-- menu contextuel -->
 <div class="modal" id="brief-overlay">
   <div class="dlg brief-card">
-    <div class="brief-art" id="brief-art"></div>
-    <div class="brief-head"><span id="brief-title"></span></div>
-    <div class="brief-body">
-      <p id="brief-learn"></p>
+    <div class="brief-main">
+      <div class="brief-eyebrow" id="brief-eyebrow"></div>
+      <div class="brief-title" id="brief-title"></div>
       <p id="brief-text"></p>
-      <p><span id="brief-meta"></span></p>
+      <div class="brief-actions">
+        <button class="brief-go" id="brief-go" type="button">J'ai compris, c'est parti ! ➜</button>
+        <span id="brief-meta"></span>
+      </div>
     </div>
-    <div class="brief-foot">
-      <button class="brief-go" id="brief-go" type="button">J'ai compris, c'est parti ! ➜</button>
-    </div>
+    <div class="brief-art" id="brief-art"></div>
   </div>
 </div>
 <div class="ctx" id="ctx"></div>
@@ -486,20 +487,21 @@ function showLevel(n){
 }
 $("#back-btn").addEventListener("click", showHome);
 const BRIEF_THEMES = {
-  1:["#17483e","#386b54","#c0cdb0"], 2:["#4a2c12","#7a4a24","#e8c9a0"], 3:["#6e1423","#a13a4d","#e8b7c0"],
-  4:["#1e3a8a","#3b5fc0","#b9c8ee"], 5:["#5b21b6","#8b4fd8","#dcc7f5"], 6:["#0c4a6e","#1273a3","#b3d9ee"],
-  7:["#713f12","#a87b1f","#eed9a8"], 8:["#164e63","#1f7a99","#b3e0ea"], 9:["#262626","#4d4d4d","#c9c9c9"],
-  10:["#14532d","#22803f","#bfe3c8"], 11:["#4c1d95","#7a3fc0","#d9c8f5"]
+  1:["#17483e","#e8cc80","#c0cdb0"], 2:["#4a2c12","#f0c987","#d8b48a"], 3:["#6e1423","#f2b8c6","#d98a9a"],
+  4:["#1e3a8a","#bcd0f7","#8fa8dd"], 5:["#4a1d6b","#e3ccf7","#b48fd9"], 6:["#0c4a6e","#bfe0f2","#7fb6d9"],
+  7:["#5c4a0f","#f2e3ae","#d4c07a"], 8:["#134e63","#bfe6ef","#7cc3d4"], 9:["#2b2b2b","#d0d0d0","#9a9a9a"],
+  10:["#14532d","#c8e6c9","#8fbf9f"], 11:["#3b1d6e","#ddccf5","#b394e0"]
 };
 const BRIEF_ICONS = {
-  1:["📁","📄"], 2:["🏠","🗄️","🧺"], 3:["🍳","🍴","🥄"], 4:["🏷️","📇","🔍"], 5:["❓","🗂️","📦"],
-  6:["🖥️","📁","⬇️"], 7:["🧹","📦","🗂️"], 8:["🛠️","✏️","📁"], 9:["🗑️","♻️","📄"], 10:["📝","💾","🗂️"], 11:["🏆","📚","🧠"]
+  1:["📁","📄","🗂️"], 2:["📁","🗄️","🏠"], 3:["📄","🗄️","🍴"], 4:["🏷️","📄","📇"], 5:["📄","🖼️","🎵"],
+  6:["📁","🖥️","📂"], 7:["📁","📦","🧹"], 8:["📁","🛠️","✏️"], 9:["🗑️","📄","♻️"], 10:["📝","💾","📄"], 11:["📚","📁","🏆"]
 };
-const BRIEF_POS = [["16%","18%","-14deg","52px"],["46%","4%","10deg","46px"],["74%","30%","16deg","40px"]];
+const BRIEF_POS = [["18%","16%","-14deg","54px"],["50%","6%","10deg","46px"],["72%","38%","14deg","42px"]];
 function showBrief(n, icon, title, text, learn, meta){
   const theme = BRIEF_THEMES[n] || BRIEF_THEMES[1];
   const card = document.querySelector("#brief-overlay .brief-card");
   card.style.setProperty("--brief-bg", theme[0]);
+  card.style.setProperty("--brief-accent", theme[1]);
   card.style.setProperty("--brief-halo", theme[1]);
   card.style.setProperty("--brief-dots", theme[2]);
   const art = $("#brief-art");
@@ -513,8 +515,8 @@ function showBrief(n, icon, title, text, learn, meta){
     d.textContent = ic;
     art.appendChild(d);
   });
+  $("#brief-eyebrow").textContent = "La maison des dossiers — Exercice " + n;
   $("#brief-title").textContent = title;
-  $("#brief-learn").textContent = learn || "";
   $("#brief-text").textContent = text || "Bienvenue dans cet exercice !";
   $("#brief-meta").textContent = meta || "";
   $("#brief-overlay").classList.add("on");
@@ -639,7 +641,7 @@ LEVELS[1] = {
 
 /* ================= NIVEAU 2 : l'extension ================= */
 LEVELS[4] = {
-  icon: "📇", title: "L'extension, l'étiquette du fichier", desc: "nom . extension — comme prénom.famille",
+  icon: "📇", title: "L'extension, l'étiquette du fichier", desc: "nom . extension — comme prénom.métier",
   meta: "⏱ ~10 min · Difficulté ●●○",
   hint: "",
   render(stage){
@@ -648,10 +650,10 @@ LEVELS[4] = {
       {name:["rapport", ".", "pdf"], ask:"Clique sur le NOM de « rapport.pdf » (la partie qu'on peut changer).", target:0},
       {name:["📁 Projet volcan"], ask:"Tu vois un dossier nommé « Projet volcan ». Quelle est son extension ?", target:-1, qcm:true}
     ];
-    let phase = "intro", qi = 0, mistakes = 0, finished = false;
+    let qi = 0, mistakes = 0, finished = false, introStep = 0;
     stage.innerHTML = `
       <div class="mission" id="n4-ask"></div>
-      <div id="n4-intro" style="text-align:center;max-width:640px;margin:0 auto"></div>
+      <div id="n4-intro" style="max-width:720px"></div>
       <div class="fname" id="n4-name" hidden></div>
       <div class="legend" id="n4-legend" hidden><span>🟦 nom du fichier</span><span>⚪ le point « . »</span><span>🟨 extension = type du fichier</span></div>
       <div class="chips" id="n4-qcm" style="justify-content:center;display:none">
@@ -659,37 +661,74 @@ LEVELS[4] = {
         <button class="chip" data-v="1" type="button">.jpg</button>
         <button class="chip" data-v="2" type="button">Il n’a pas d’extension</button>
       </div>
-      <div class="chips" id="n4-intro-q" style="justify-content:center;display:none">
-        <button class="chip" data-v="0" type="button">Son prénom</button>
-        <button class="chip" data-v="1" type="button">Sa famille (ce que c’est)</button>
-        <button class="chip" data-v="2" type="button">Rien du tout</button>
-      </div>
       <div class="feedback" id="n4-fb" role="status"></div>`;
-    const ask = $("#n4-ask"), intro = $("#n4-intro"), name = $("#n4-name"), fb = $("#n4-fb"), qcm = $("#n4-qcm"), introQ = $("#n4-intro-q");
-    intro.innerHTML = `
-      <p style="font-size:19px;font-weight:700">Dans la vraie vie, on écrit parfois <b>prénom.famille</b> :</p>
-      <div class="chips" style="justify-content:center">
-        <span class="chip">🐦 moineau.oiseau</span><span class="chip">🐄 vache.mammifère</span>
-        <span class="chip">🦟 moustique.insecte</span><span class="chip">🖍️ jaune.crayon</span>
+    const ask = $("#n4-ask"), intro = $("#n4-intro"), name = $("#n4-name"), fb = $("#n4-fb"), qcm = $("#n4-qcm");
+
+    const introQ1 = {q:"Dans « madame.professeur », que dit « professeur » ?",
+      choices:["Son prénom","Ce que c’est / son métier","Rien du tout"], good:1};
+    const introQ2 = {q:"❓ Et si un fichier est tout blanc, comme ça ? Qu’est-ce que ça veut dire ?",
+      choices:["Le fichier est vide","L’extension n’est pas reconnue par l’ordinateur","Le fichier a été supprimé"], good:1};
+
+    function introHTML(){
+      return `
+      <div style="margin-bottom:18px">
+        <p style="font-size:18px;font-weight:800;margin:0 0 8px">Dans la vraie vie, on écrit parfois <b>prénom.chose</b> :</p>
+        <div class="chips" style="justify-content:flex-start">
+          <span class="chip" style="font-size:14px;padding:6px 10px">🪑 table.bois</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">👩‍🏫 madame.professeur</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">🖍️ jaune.crayon</span>
+        </div>
+        <p style="font-size:15.5px;margin:8px 0 0">Le mot après le point dit <b>ce que c’est</b> : du bois, une professeure, un crayon.</p>
       </div>
-      <p style="font-size:17px">Le mot après le <b>point</b> dit <b>ce que c’est</b> : un oiseau, un mammifère, un insecte, un crayon…<br>
-      Sur l'ordinateur, c'est pareil : <b>photo_chien.jpg</b> → après le point, « jpg » dit que c'est une <b>image</b>. Cette partie s'appelle l'<b>extension</b> : c'est la carte d'identité du fichier !</p>
-      <p style="font-size:17px;font-weight:800">Dans « vache.mammifère », que dit « mammifère » ?</p>`;
-    ask.textContent = "Préambule : lis bien, puis réponds.";
-    introQ.style.display = "flex";
-    $$("#n4-intro-q .chip").forEach(c => c.addEventListener("click", () => {
-      const ok = Number(c.dataset.v) === 1;
-      if (!ok) { mistakes++; addError(); }
-      $$("#n4-intro-q .chip").forEach(x => x.classList.remove("good","bad"));
-      c.classList.add(ok ? "good" : "bad");
-      fb.className = "feedback " + (ok ? "ok" : "ko");
-      fb.textContent = ok ? "Exact ! « mammifère » dit ce que c’est : sa famille. L’extension fait pareil pour un fichier." : "Regarde bien : « mammifère » est après le point, comme une famille.";
-      if (ok) setTimeout(startQuiz, 600);
-    }));
+      <div style="margin-bottom:18px">
+        <p style="font-size:18px;font-weight:800;margin:0 0 8px">L'extension fait <b>souvent 3 lettres</b>, mais il y a des exceptions :</p>
+        <div class="chips" style="justify-content:flex-start">
+          <span class="chip" style="font-size:14px;padding:6px 10px">table.boi</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">madame.prof</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">moustique.ins</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">jaune.cra</span>
+        </div>
+      </div>
+      <div style="margin-bottom:6px">
+        <p style="font-size:18px;font-weight:800;margin:0 0 8px">Sur l'ordinateur, chaque fichier a son extension :</p>
+        <div class="chips" style="justify-content:flex-start">
+          <span class="chip" style="font-size:14px;padding:6px 10px">📄 rapport.pdf</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">🖼️ photo.jpg</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">🎵 chanson.mp3</span>
+          <span class="chip" style="font-size:14px;padding:6px 10px">🎬 video.mp4</span>
+        </div>
+        <p style="font-size:15.5px;margin:8px 0 0">Après le point, l'extension est la <b>carte d'identité du fichier</b> : elle dit ce que c'est (texte, image, musique, vidéo…).</p>
+      </div>
+      <div id="n4-quizbox" style="border:3px solid var(--sun);background:#fff8e1;border-radius:14px;padding:14px 16px;margin-top:20px"></div>`;
+    }
+    function drawIntro(){
+      intro.innerHTML = introHTML();
+      const box = $("#n4-quizbox");
+      const q = introStep === 0 ? introQ1 : introQ2;
+      ask.textContent = "Préambule : lis, puis réponds dans l'encadré.";
+      box.innerHTML = `<p style="font-size:16.5px;font-weight:800;margin:0 0 10px">❓ ${q.q}</p>
+        <div class="chips" style="justify-content:flex-start" id="n4-intro-q">` +
+        q.choices.map((c, i) => `<button class="chip" data-v="${i}" type="button" style="font-size:14.5px">${c}</button>`).join("") + `</div>`;
+      $$("#n4-intro-q .chip").forEach(c => c.addEventListener("click", () => {
+        const ok = Number(c.dataset.v) === q.good;
+        if (!ok) { mistakes++; addError(); }
+        $$("#n4-intro-q .chip").forEach(x => x.classList.remove("good","bad"));
+        c.classList.add(ok ? "good" : "bad");
+        fb.className = "feedback " + (ok ? "ok" : "ko");
+        fb.textContent = ok
+          ? (introStep === 0 ? "Exact ! « professeur » dit ce que c’est : son métier." : "Exact ! Un fichier tout blanc ❓ = une extension que l'ordinateur ne reconnaît pas.")
+          : "Presque… relis bien l'exemple au-dessus.";
+        if (ok){
+          introStep++;
+          if (introStep > 1) setTimeout(startQuiz, 900);
+          else setTimeout(drawIntro, 900);
+        }
+      }));
+    }
     function startQuiz(){
-      phase = "quiz";
-      intro.hidden = true; introQ.style.display = "none";
+      intro.hidden = true;
       name.hidden = false; $("#n4-legend").hidden = false;
+      ask.textContent = "";
       draw();
     }
     function draw(){
@@ -741,6 +780,7 @@ LEVELS[4] = {
         fb.textContent = "Tu regardes un dossier 📁. Ce sont les fichiers à l’intérieur qui ont une extension.";
       }
     }));
+    drawIntro();
   }
 };
 
@@ -777,10 +817,11 @@ LEVELS[5] = {
         <div>
           <h3 style="margin-bottom:8px">Catégories (dossiers)</h3>
           <div class="cats" id="n3-cats"></div>
+      <div class="mystery" style="margin-top:26px">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
+      Défi des plus forts : essaie de tout classer SANS révéler les icônes !</div>
+
         </div>
       </div>
-      <div class="mystery">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
-      Défi des plus forts : essaie de tout classer SANS révéler les icônes !</div>
       <div class="feedback" id="n3-fb" role="status"></div>
       <div class="err-toast" id="n3-error" role="alert"></div>
       <div class="modal" id="n3-confirm">
