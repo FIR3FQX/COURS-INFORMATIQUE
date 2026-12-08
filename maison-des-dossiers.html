@@ -43,6 +43,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .stars .off{color:#d6d3cd}
 .foot{color:var(--muted);margin-top:24px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .score-chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 16px;font-weight:800}
+.err-chip{background:#ffe4e6;color:#e11d48}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line);background:#fffdf9}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.3px}
+.logo .k{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;font-size:18px;box-shadow:0 3px 0 #0b544e}
+.grow{flex:1}
+.namebox{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--muted)}
+.namebox input{font:inherit;font-weight:700;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px 10px;width:150px;background:#fff}
+.namebox input:focus{outline:none;border-color:var(--accent)}
+.toggles{display:flex;gap:14px;font-size:14px;color:var(--muted);font-weight:700}
+.toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.toggles input{accent-color:var(--accent);width:16px;height:16px}
 
 /* ---- zone de niveau ---- */
 .level-head{display:flex;align-items:center;gap:14px;color:var(--ink);flex-wrap:wrap;margin-bottom:16px}
@@ -106,6 +117,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-top:16px;font-weight:700}
 .err-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:12px 20px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;max-width:min(640px,92vw);text-align:center}
 .err-toast.on{display:block}
+.brief-card{width:min(560px,94vw)}
+.brief-card .dlg-head{font-size:20px;font-weight:900}
+#brief-icon{font-size:54px}
+#brief-text{font-size:20px;font-weight:800;margin:14px 0 0;line-height:1.45}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -244,18 +259,24 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 </style>
 </head>
 <body>
+<header>
+  <div class="logo"><span class="k">🏠</span> Maison des dossiers</div>
+  <div class="grow"></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="score-chip" id="hud-score">⭐ 0</span>
+    <span class="score-chip err-chip" id="hud-errors">❌ 0</span>
+  </div>
+  <label class="namebox">Ton prénom <input id="name" maxlength="20" placeholder="…" autocomplete="off"></label>
+  <div class="toggles"><label><input type="checkbox" id="optSound"> Son si erreur</label></div>
+</header>
 <div class="wrap" id="app">
 
   <!-- ============ ACCUEIL ============ -->
   <div id="screen-home">
-    <div class="top">
+    <div class="top" style="margin-bottom:6px">
       <div>
-        <h1>🏠 Maison des dossiers</h1>
-        <p>Apprends à explorer les <b>fichiers</b> et les <b>dossiers</b> de l'ordinateur,
+        <p style="font-size:18px;font-weight:700">Apprends à explorer les <b>fichiers</b> et les <b>dossiers</b> de l'ordinateur,
         comme dans une maison, de pièce en pièce.</p>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <span class="score-chip" id="home-score">⭐ 0</span>
       </div>
     </div>
     <div class="grid" id="level-grid"></div>
@@ -265,7 +286,6 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
   <div id="screen-level" style="display:none">
     <div class="level-head">
       <button class="btn ghost" id="back-btn" type="button">← Menu</button>
-      <span class="score-chip" id="lvl-score">⭐ 0</span>
       <div class="lvl-titles">
         <h2 id="lvl-title"></h2>
         <span class="hint" id="lvl-hint"></span>
@@ -322,6 +342,18 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 </div>
 
 <!-- menu contextuel -->
+<div class="modal" id="brief-overlay">
+  <div class="dlg brief-card">
+    <div class="dlg-head"><span id="brief-title"></span><span class="sp"></span></div>
+    <div class="dlg-body" style="display:block;padding:22px;text-align:center">
+      <div id="brief-icon"></div>
+      <p id="brief-text"></p>
+    </div>
+    <div class="dlg-foot" style="justify-content:center">
+      <button class="btn-w primary" id="brief-go" type="button" style="font-size:18px;padding:12px 26px">J'ai compris, c'est parti ! ➜</button>
+    </div>
+  </div>
+</div>
 <div class="ctx" id="ctx"></div>
 <dialog id="folder-name-dialog" class="name-dialog" aria-labelledby="folder-name-label">
   <form method="dialog">
@@ -368,12 +400,25 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 const state = {
   stars: {},          // niveau -> 1..3
   score: 0,
+  errors: 0,
   mysteryBonus: false
 };
+let actx = null;
+function beep(){
+  if (!$("#optSound") || !$("#optSound").checked) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = "triangle"; o.frequency.value = 200;
+    g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .15);
+  }catch(e){}
+}
+function addError(){ state.errors++; renderScore(); beep(); }
 function addScore(n){ state.score = Math.max(0, state.score + n); renderScore(); }
 function renderScore(){
-  $("#home-score").textContent = "⭐ " + state.score;
-  $("#lvl-score").textContent = "⭐ " + state.score;
+  $("#hud-score").textContent = "⭐ " + state.score;
+  $("#hud-errors").textContent = "❌ " + state.errors;
 }
 function starsFor(lvl){ return state.stars[lvl] || 0; }
 let currentLevel = 0;
@@ -412,8 +457,17 @@ function showLevel(n){
   L.render(st, () => showLevel(n));
   renderScore();
   window.scrollTo(0, 0);
+  const m = st.querySelector(".mission");
+  showBrief(L.icon, "Exercice " + n + "/10 — " + L.title, m ? m.textContent : (L.hint || ""));
 }
 $("#back-btn").addEventListener("click", showHome);
+function showBrief(icon, title, text){
+  $("#brief-icon").textContent = icon;
+  $("#brief-title").textContent = title;
+  $("#brief-text").textContent = text || "Bienvenue dans cet exercice !";
+  $("#brief-overlay").classList.add("on");
+}
+$("#brief-go").addEventListener("click", () => $("#brief-overlay").classList.remove("on"));
 
 /* ================= ACCUEIL ================= */
 const LEVELS = {};
@@ -446,7 +500,7 @@ LEVELS[1] = {
     ];
     let mistakes = 0, selected = null, dragged = null;
     stage.innerHTML = `
-      <div class="mission">🎯 Glisse chaque carte vers Fichiers ou Dossiers. Tu peux aussi cliquer sur une carte, puis sur sa catégorie.</div>
+      <div class="mission">🚩 Glisse chaque carte vers Fichiers ou Dossiers. Tu peux aussi cliquer sur une carte, puis sur sa catégorie.</div>
       <div class="cards" id="n1-cards"></div>
       <div class="recognition-zones">
         <button class="cat" data-cat="dossier" type="button">📁 Dossiers <span class="classified" aria-hidden="true"></span></button>
@@ -473,7 +527,7 @@ LEVELS[1] = {
         ? "Un dossier peut contenir d’autres dossiers et des fichiers."
         : "Un fichier peut contenir du texte, une image, du son ou une vidéo.";
       if (zone.dataset.cat !== item.good){
-        mistakes++;
+        mistakes++; addError();
         fb.className = "feedback ko";
         fb.textContent = `${item.ico} Essaie l’autre zone. ${explanation}`;
         return;
@@ -588,7 +642,7 @@ LEVELS[2] = {
       const q = qs[qi];
       if (i === q.target) done();
       else {
-        mistakes++; el.classList.add("no");
+        mistakes++; addError(); el.classList.add("no");
         fb.className = "feedback ko";
         fb.textContent = qi === 0 ? "Cherche les lettres après le point." : "Cherche la partie avant le point.";
         setTimeout(() => el.classList.remove("no"), 400);
@@ -601,7 +655,7 @@ LEVELS[2] = {
       c.classList.add(ok ? "good" : "bad");
       if (ok) done();
       else {
-        mistakes++;
+        mistakes++; addError();
         fb.className = "feedback ko";
         fb.textContent = "Tu regardes un dossier. Ces extensions peuvent appartenir à des fichiers rangés dedans.";
       }
@@ -629,7 +683,7 @@ LEVELS[3] = {
     let sel = null, dragged = null, mistakes = 0, revealed = false;
     stage.innerHTML = `
       <div class="sort-guidance">
-        <div class="mission">🎯 Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
+        <div class="mission">🚩 Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
       </div>
       <div class="sort-wrap">
         <div>
@@ -666,7 +720,7 @@ LEVELS[3] = {
       if (!f || f.placed) return;
       reveal.style.visibility = "visible";
       if (f.cat !== catId){
-        mistakes++;
+        mistakes++; addError();
         error.textContent = `❌ .${f.ext} n’appartient pas à « ${cName(catId)} ». Cherche ce que contient ce type de fichier.`;
         error.classList.add("on");
         return;
@@ -761,7 +815,7 @@ LEVELS[4] = {
     const right = pairs.slice().sort(() => Math.random() - .5);
     let sel = null, placedCount = 0, mistakes = 0;
     stage.innerHTML = `
-      <div class="mission">🎯 Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
+      <div class="mission">🚩 Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
       <div class="cols2">
         <div class="col"><h3>🏠 Dans la maison</h3><div class="col-items" id="n4-left"></div></div>
         <div class="col"><h3>💻 Dans l'ordinateur</h3><div class="col-items" id="n4-right"></div></div>
@@ -772,7 +826,7 @@ LEVELS[4] = {
     function place(item, target){
       const ok = item.key === target.dataset.key;
       if (!ok){
-        mistakes++;
+        mistakes++; addError();
         target.classList.add("bad");
         setTimeout(() => target.classList.remove("bad"), 400);
         fb.className = "feedback ko";
@@ -848,7 +902,7 @@ LEVELS[5] = {
     ]};
     let path = [tree.name], won = false;
     stage.innerHTML = `
-      <div class="mission">🎯 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
+      <div class="mission">🚩 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
       <div class="crumbs" id="n5-crumbs"></div>
       <div class="tree" id="n5-tree"></div>
       <div class="feedback" id="n5-fb"></div>`;
@@ -1279,6 +1333,7 @@ function startSim(level, setup, mission){
   openWin("win-explorer");
   renderDesktop();
   renderScore();
+  showBrief(LEVELS[level].icon, "Exercice " + level + "/10 — " + LEVELS[level].title, SIM.mission ? SIM.mission.text : LEVELS[level].hint);
 }
 function simDone(level, stars, pts, msg){
   setStars(level, stars); addScore(pts);
@@ -1290,7 +1345,7 @@ function simDone(level, stars, pts, msg){
 "use strict";
 /* ================= NIVEAU 6 : les pièces de base (quiz clic) ================= */
 LEVELS[6] = {
-  icon: "🧭", title: "Les pièces de base de l'ordinateur", desc: "Bureau, Téléchargements, Documents…",
+  icon: "🧭", title: "Les dossiers de base", desc: "Bureau, Téléchargements, Documents…",
   hint: "Dans la grille, double-clique sur le bon dossier. Tu peux aussi l’ouvrir depuis le volet de gauche ou le menu du clic droit.",
   render(stage){
     const qs = [
@@ -1313,7 +1368,7 @@ LEVELS[6] = {
           simDone(6, mistakes === 0 ? 3 : 2, 10, "Tu connais les dossiers de base ! Bureau 🖥️ (presque vide), Téléchargements ⬇️ (à vider), Documents 📑, Images 🖼️, Musique 🎵, Vidéos 🎬.");
         }
       } else {
-        mistakes++;
+        mistakes++; addError();
         SIM.mission.text = "❌ « " + node.name + " » n'est pas le bon endroit. Réessaie : " + cur.q;
       }
     }
@@ -1342,7 +1397,7 @@ LEVELS[7] = {
     }, { text: "", check(){} });
     function check(){
       const remaining = [...destinations].filter(([file, folder]) => parentOf(file) !== folder).length;
-      SIM.mission.text = `🎯 Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
+      SIM.mission.text = `🚩 Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
       renderMissionBar();
       if (!remaining) simDone(7, 3, 15, "Bureau et Téléchargements sont propres ! Les fichiers sont rangés dans Documents, Images, Musique ou Vidéos.");
     }
@@ -1391,7 +1446,7 @@ LEVELS[8] = {
       if (next === -1){
         simDone(8, 3, 20, "Tu sais créer, renommer, supprimer et utiliser la Corbeille. 🗑️");
       } else {
-        SIM.mission.text = "🎯 Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
+        SIM.mission.text = "🚩 Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
         renderMissionBar();
       }
     }
@@ -1405,8 +1460,8 @@ LEVELS[9] = {
   icon: "💾", title: "Enregistrer sous…", desc: "Depuis le Bloc-notes, choisis le bon dossier",
   hint: "Ouvre le Bloc-notes (barre des tâches 📝), écris un texte, puis Fichier ▾ > Enregistrer sous…",
   render(stage){
-    const first = "🎯 Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
-    const next = "🎯 Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
+    const first = "🚩 Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
+    const next = "🚩 Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
     startSim(9, () => {
       $("#np-text").value = "";
       $("#np-saved-state").textContent = "";
@@ -1721,7 +1776,7 @@ LEVELS[10] = {
         }
         update();
         if (wrong.size){
-          mistakes++;
+          mistakes++; addError();
           feedback("À revoir · " + [...wrong].map(index => round.pairs[index][0]).join(", ") + ". " + round.hint, "ko");
           return;
         }
@@ -1740,6 +1795,9 @@ LEVELS[10] = {
 };
 
 /* ================= INIT ================= */
+try{ $("#name").value = localStorage.getItem("mdd-name") || ""; $("#optSound").checked = localStorage.getItem("mdd-sound") === "1"; }catch(e){}
+$("#name").addEventListener("input", () => { try{ localStorage.setItem("mdd-name", $("#name").value); }catch(e){} });
+$("#optSound").addEventListener("change", e => { try{ localStorage.setItem("mdd-sound", e.target.checked ? "1" : "0"); }catch(e){} });
 renderHome();
 renderScore();
 showHome();
