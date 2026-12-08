@@ -117,6 +117,10 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-top:16px;font-weight:700}
 .err-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:12px 20px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;max-width:min(640px,92vw);text-align:center}
 .err-toast.on{display:block}
+.brief-card{width:min(560px,94vw)}
+.brief-card .dlg-head{font-size:20px;font-weight:900}
+#brief-icon{font-size:54px}
+#brief-text{font-size:20px;font-weight:800;margin:14px 0 0;line-height:1.45}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -338,6 +342,18 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 </div>
 
 <!-- menu contextuel -->
+<div class="modal" id="brief-overlay">
+  <div class="dlg brief-card">
+    <div class="dlg-head"><span id="brief-title"></span><span class="sp"></span></div>
+    <div class="dlg-body" style="display:block;padding:22px;text-align:center">
+      <div id="brief-icon"></div>
+      <p id="brief-text"></p>
+    </div>
+    <div class="dlg-foot" style="justify-content:center">
+      <button class="btn-w primary" id="brief-go" type="button" style="font-size:18px;padding:12px 26px">J'ai compris, c'est parti ! ➜</button>
+    </div>
+  </div>
+</div>
 <div class="ctx" id="ctx"></div>
 <dialog id="folder-name-dialog" class="name-dialog" aria-labelledby="folder-name-label">
   <form method="dialog">
@@ -441,8 +457,17 @@ function showLevel(n){
   L.render(st, () => showLevel(n));
   renderScore();
   window.scrollTo(0, 0);
+  const m = st.querySelector(".mission");
+  showBrief(L.icon, "Exercice " + n + "/10 — " + L.title, m ? m.textContent : (L.hint || ""));
 }
 $("#back-btn").addEventListener("click", showHome);
+function showBrief(icon, title, text){
+  $("#brief-icon").textContent = icon;
+  $("#brief-title").textContent = title;
+  $("#brief-text").textContent = text || "Bienvenue dans cet exercice !";
+  $("#brief-overlay").classList.add("on");
+}
+$("#brief-go").addEventListener("click", () => $("#brief-overlay").classList.remove("on"));
 
 /* ================= ACCUEIL ================= */
 const LEVELS = {};
@@ -475,7 +500,7 @@ LEVELS[1] = {
     ];
     let mistakes = 0, selected = null, dragged = null;
     stage.innerHTML = `
-      <div class="mission">🎯 Glisse chaque carte vers Fichiers ou Dossiers. Tu peux aussi cliquer sur une carte, puis sur sa catégorie.</div>
+      <div class="mission">🚩 Glisse chaque carte vers Fichiers ou Dossiers. Tu peux aussi cliquer sur une carte, puis sur sa catégorie.</div>
       <div class="cards" id="n1-cards"></div>
       <div class="recognition-zones">
         <button class="cat" data-cat="dossier" type="button">📁 Dossiers <span class="classified" aria-hidden="true"></span></button>
@@ -658,7 +683,7 @@ LEVELS[3] = {
     let sel = null, dragged = null, mistakes = 0, revealed = false;
     stage.innerHTML = `
       <div class="sort-guidance">
-        <div class="mission">🎯 Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
+        <div class="mission">🚩 Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
       </div>
       <div class="sort-wrap">
         <div>
@@ -790,7 +815,7 @@ LEVELS[4] = {
     const right = pairs.slice().sort(() => Math.random() - .5);
     let sel = null, placedCount = 0, mistakes = 0;
     stage.innerHTML = `
-      <div class="mission">🎯 Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
+      <div class="mission">🚩 Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
       <div class="cols2">
         <div class="col"><h3>🏠 Dans la maison</h3><div class="col-items" id="n4-left"></div></div>
         <div class="col"><h3>💻 Dans l'ordinateur</h3><div class="col-items" id="n4-right"></div></div>
@@ -877,7 +902,7 @@ LEVELS[5] = {
     ]};
     let path = [tree.name], won = false;
     stage.innerHTML = `
-      <div class="mission">🎯 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
+      <div class="mission">🚩 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
       <div class="crumbs" id="n5-crumbs"></div>
       <div class="tree" id="n5-tree"></div>
       <div class="feedback" id="n5-fb"></div>`;
@@ -1308,6 +1333,7 @@ function startSim(level, setup, mission){
   openWin("win-explorer");
   renderDesktop();
   renderScore();
+  showBrief(LEVELS[level].icon, "Exercice " + level + "/10 — " + LEVELS[level].title, SIM.mission ? SIM.mission.text : LEVELS[level].hint);
 }
 function simDone(level, stars, pts, msg){
   setStars(level, stars); addScore(pts);
@@ -1371,7 +1397,7 @@ LEVELS[7] = {
     }, { text: "", check(){} });
     function check(){
       const remaining = [...destinations].filter(([file, folder]) => parentOf(file) !== folder).length;
-      SIM.mission.text = `🎯 Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
+      SIM.mission.text = `🚩 Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
       renderMissionBar();
       if (!remaining) simDone(7, 3, 15, "Bureau et Téléchargements sont propres ! Les fichiers sont rangés dans Documents, Images, Musique ou Vidéos.");
     }
@@ -1420,7 +1446,7 @@ LEVELS[8] = {
       if (next === -1){
         simDone(8, 3, 20, "Tu sais créer, renommer, supprimer et utiliser la Corbeille. 🗑️");
       } else {
-        SIM.mission.text = "🎯 Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
+        SIM.mission.text = "🚩 Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
         renderMissionBar();
       }
     }
@@ -1434,8 +1460,8 @@ LEVELS[9] = {
   icon: "💾", title: "Enregistrer sous…", desc: "Depuis le Bloc-notes, choisis le bon dossier",
   hint: "Ouvre le Bloc-notes (barre des tâches 📝), écris un texte, puis Fichier ▾ > Enregistrer sous…",
   render(stage){
-    const first = "🎯 Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
-    const next = "🎯 Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
+    const first = "🚩 Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
+    const next = "🚩 Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
     startSim(9, () => {
       $("#np-text").value = "";
       $("#np-saved-state").textContent = "";
