@@ -223,6 +223,15 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 .big-score{font:800 clamp(40px,8vw,64px) "Baloo 2",sans-serif;color:var(--sun)}
 .center{text-align:center}
 .stars-total{font-size:clamp(14px,2.4vw,22px);letter-spacing:2px;line-height:1.6;word-break:break-all;max-width:620px;margin:6px auto 0}
+.glossary-board{position:relative;display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(16px,8vw,95px);margin-top:12px}
+.glossary-column{display:grid;gap:8px;align-content:stretch;grid-auto-rows:1fr}
+.glossary-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.glossary-option{position:relative;background:var(--chrome2);border:2px solid var(--line);border-radius:10px;padding:8px;min-height:44px;text-align:left;overflow-wrap:anywhere;line-height:1.3}
+.glossary-option:hover,.glossary-option[aria-pressed="true"]{border-color:var(--blue);background:var(--accent-soft)}
+.glossary-option[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--blue)}
+.glossary-source{font-weight:800;touch-action:none;user-select:none;cursor:grab}
+.glossary-option.wrong{border-style:dashed;border-color:var(--red)}
+.glossary-status{display:block;min-height:56px;padding:8px;margin:8px 0}
 .muted{color:var(--muted)}
 [hidden]{display:none !important}
 .name-dialog{max-width:min(440px,calc(100% - 24px));border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -366,11 +375,14 @@ function renderScore(){
 }
 function starsFor(lvl){ return state.stars[lvl] || 0; }
 let currentLevel = 0;
+let cleanupLevel = null;
 function setStars(lvl, n){ state.stars[lvl] = Math.max(starsFor(lvl), n); renderHome(); renderScore(); if (lvl === currentLevel){ const nr = $("#next-row"); if (nr) nr.style.display = "flex"; } }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* ================= NAVIGATION ================= */
 function showHome(){
+  cleanupLevel?.();
+  cleanupLevel = null;
   $("#screen-home").style.display = "";
   $("#screen-level").style.display = "none";
   $("#desktop").classList.remove("on");
@@ -378,6 +390,8 @@ function showHome(){
   window.scrollTo(0, 0);
 }
 function showLevel(n){
+  cleanupLevel?.();
+  cleanupLevel = null;
   $("#screen-home").style.display = "none";
   $("#screen-level").style.display = "";
   $("#desktop").classList.remove("on");
@@ -1479,35 +1493,228 @@ $("#dlg-save").addEventListener("click", () => {
 $("#dlg-cancel").addEventListener("click", () => $("#modal-save").classList.remove("on"));
 $("#dlg-close").addEventListener("click", () => $("#modal-save").classList.remove("on"));
 
-/* ================= NIVEAU 10 : récapitulatif ================= */
+/* ================= NIVEAU 10 : glossaire interactif ================= */
 LEVELS[10] = {
-  icon: "🏆", title: "Bravo, explorateur !", desc: "Le vocabulaire à retenir",
-  hint: "Voici ta carte vocabulaire et ton score final.",
+  icon: "🏆", title: "Défi vocabulaire", desc: "Relie les mots et les actions à leurs descriptions",
+  hint: "Trace un lien, ou choisis un élément dans chaque colonne. Tu peux refaire un lien pour le corriger.",
   render(stage){
-    const vocab = [
-      ["📁","Dossier","La farde : il contient des fichiers et d'autres dossiers."],
-      ["📄","Fichier","La feuille : le contenu (texte, image, musique…)."],
-      ["🌳","Arborescence","L'organisation en arbre des dossiers."],
-      ["🏷️","Extension","Les lettres après le point (.jpg, .mp3…) = le type du fichier."],
-      ["🧭","Chemin / adresse","Le fil d'Ariane : Ce PC › Documents › devoirs.docx."],
-      ["💾","Enregistrer / Enregistrer sous…","« Sous… » = choisir le dossier et le nom ; « Enregistrer » = écraser."],
-      ["✏️","Renommer","Donner un nom clair au fichier ou dossier."],
-      ["🗑️","Corbeille","La poubelle : supprimer, restaurer, vider."],
-      ["📑","Dossiers de base","Bureau, Téléchargements, Documents, Images, Musique, Vidéos."]
+    const series = [
+      {title:"Les mots de l’explorateur", left:"Mots", right:"Descriptions", pairs:[
+        ["Fichier", "Un élément qui contient du texte, une image, du son ou une vidéo."],
+        ["Dossier", "Un endroit où tu ranges des fichiers et d’autres dossiers."],
+        ["Extension", "La partie du nom qui indique généralement le format, comme jpg dans photo.jpg."],
+        ["Arborescence", "L’ensemble des dossiers organisés en branches, les uns dans les autres."],
+        ["Chemin", "La suite des dossiers à suivre pour retrouver un élément précis."]
+      ], hint:"L’arborescence montre plusieurs branches. Le chemin en suit une pour atteindre un élément."},
+      {title:"Que fais-tu dans cette situation ?", left:"Actions", right:"Situations", pairs:[
+        ["Enregistrer", "Tu as corrigé le texte et tu veux mettre à jour le même fichier."],
+        ["Enregistrer sous…", "Tu veux garder la première version et créer une copie avec un autre nom."],
+        ["Renommer", "Le fichier est bien rangé. Tu veux seulement lui donner un nom plus clair."],
+        ["Déplacer", "La photo garde son nom, mais doit passer du Bureau au dossier Images."],
+        ["Restaurer", "Tu as mis une photo dans la Corbeille par erreur et tu veux la récupérer."]
+      ], hint:"Demande-toi si tu veux modifier le contenu, donner un autre nom, changer d’endroit ou récupérer un élément."}
     ];
-    const totalStars = Object.values(state.stars).reduce((a,b)=>a+b,0);
-    stage.innerHTML = `
-      <div class="mission center">🎉 Tu as terminé la Maison des dossiers !</div>
-      <div class="center">
-        <div class="big-score">⭐ ${state.score}</div>
-        <div class="stars stars-total">${"★".repeat(totalStars)}<span class="off">${"★".repeat(Math.max(0,30-totalStars))}</span></div>
-        ${state.mysteryBonus ? `<p style="font-weight:800;color:var(--green)">🤯 Bonus mode mystère obtenu : extensions classées sans les icônes, score ×2 !</p>` : ""}
-      </div>
-      <h3 style="margin:18px 0 4px">🗂️ Ta carte vocabulaire</h3>
-      <div class="vocab">${vocab.map(v => `<div class="vcard"><span class="vico">${v[0]}</span><b>${v[1]}</b><span class="muted" style="font-size:14px">${v[2]}</span></div>`).join("")}</div>
-      <div class="feedback ok" style="margin-top:18px">💡 Règle d'or : on ne laisse pas traîner les fichiers sur le Bureau 🖥️ ni dans Téléchargements ⬇️ — on les range dans Documents, Images, Musique ou Vidéos !</div>
-      <div class="next-row"><button class="btn sun" id="n10-home" type="button">🏠 Retour au menu</button></div>`;
-    $("#n10-home").addEventListener("click", showHome);
+    let mistakes = 0;
+    const shuffle = values => {
+      const result = values.map((_, index) => index);
+      for (let index = result.length - 1; index > 0; index--){
+        const other = Math.floor(Math.random() * (index + 1));
+        [result[index], result[other]] = [result[other], result[index]];
+      }
+      return result;
+    };
+    function summary(){
+      cleanupLevel();
+      cleanupLevel = null;
+      const firstCompletion = !starsFor(10);
+      setStars(10, mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1);
+      if (firstCompletion) addScore(15);
+      const total = Object.values(state.stars).reduce((a,b) => a+b, 0);
+      stage.innerHTML = '<div class="mission center">🎉 Défi réussi ! Tu as terminé la Maison des dossiers.</div>' +
+        '<div class="center"><div class="big-score">⭐ ' + state.score + '</div>' +
+        '<div class="stars stars-total" aria-label="' + total + ' étoiles sur trente">' + "★".repeat(total) +
+        '<span class="off">' + "★".repeat(30 - total) + '</span></div></div>' +
+        (state.mysteryBonus ? '<p class="center">Bonus du grand tri obtenu en mode mystère.</p>' : '') +
+        '<h3>Ta carte vocabulaire</h3><div class="vocab"></div>';
+      for (const [term, definition] of series.flatMap(round => round.pairs)){
+        const card = document.createElement("div");
+        card.className = "vcard";
+        const title = document.createElement("b");
+        title.textContent = term;
+        card.append(title, document.createTextNode(definition));
+        stage.querySelector(".vocab").append(card);
+      }
+      const heading = stage.querySelector(".mission");
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+
+    function play(roundIndex){
+      const round = series[roundIndex];
+      let selected = null, pointer = null, gesture = null, locked = false;
+      const links = new Map(), wrong = new Set();
+      stage.innerHTML = '<div class="mission center" tabindex="-1">Série ' + (roundIndex + 1) + '/2 · ' + round.title + '</div>' +
+        '<div class="glossary-board"><canvas class="glossary-links" aria-hidden="true"></canvas>' +
+        '<div class="glossary-column"><h3>' + round.left + '</h3></div>' +
+        '<div class="glossary-column"><h3>' + round.right + '</h3></div></div>' +
+        '<p class="feedback glossary-status" role="status"></p><div class="next-row"><button type="button" class="btn glossary-check">Vérifier</button></div>';
+      const board = stage.querySelector(".glossary-board");
+      const [left, right] = board.querySelectorAll(".glossary-column");
+      const canvas = board.querySelector("canvas");
+      const status = stage.querySelector(".glossary-status"), verify = stage.querySelector(".glossary-check");
+      const sources = [], destinations = [];
+
+      function option(label, className){
+        const button = document.createElement("button");
+        button.className = "glossary-option " + className;
+        button.textContent = label;
+        button.type = "button";
+        return button;
+      }
+      function feedback(message = "", kind = ""){
+        status.className = "feedback glossary-status " + kind;
+        status.textContent = message;
+      }
+      function draw(){
+        const box = board.getBoundingClientRect();
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = Math.round(box.width * scale);
+        canvas.height = Math.round(box.height * scale);
+        const pen = canvas.getContext("2d");
+        pen.scale(scale, scale);
+        pen.lineWidth = 3;
+        const edge = (element, side) => {
+          const rect = element.getBoundingClientRect();
+          return [rect[side] - box.left, rect.top + rect.height / 2 - box.top];
+        };
+        function line(source, [x, y], color, dashed){
+          const [sx, sy] = edge(source, "right");
+          const middle = (sx + x) / 2;
+          pen.beginPath();
+          pen.moveTo(sx, sy);
+          pen.bezierCurveTo(middle, sy, middle, y, x, y);
+          pen.setLineDash(dashed ? [5, 4] : []);
+          pen.strokeStyle = color;
+          pen.stroke();
+        }
+        for (const [from, to] of links){
+          line(sources[from], edge(destinations[to], "left"), wrong.has(from) ? "#b3262b" : "#0f766e", wrong.has(from));
+        }
+        if (selected !== null && pointer){
+          line(sources[selected], [pointer.clientX - box.left, pointer.clientY - box.top], "#935500", true);
+        }
+      }
+      function update(){
+        sources.forEach((source, index) => {
+          const term = round.pairs[index][0];
+          const link = links.has(index) ? " — relié à " + round.pairs[links.get(index)][1] : "";
+          source.setAttribute("aria-label", term + link + (wrong.has(index) ? " — à revoir" : ""));
+          source.setAttribute("aria-pressed", String(selected === index));
+          source.classList.toggle("wrong", wrong.has(index));
+        });
+        draw();
+      }
+      function connect(from, to){
+        for (const [other, destination] of links){
+          if (other !== from && destination === to) links.delete(other);
+        }
+        links.set(from, to);
+        wrong.clear();
+        selected = null;
+        feedback(round.pairs[from][0] + " associé à « " + round.pairs[to][1] + " ».");
+        update();
+      }
+      function makeGesture(event, from){
+        if (locked || !event.isPrimary || event.button !== 0) return;
+        gesture?.abort();
+        gesture = new AbortController();
+        const opts = {signal:gesture.signal};
+        const id = event.pointerId;
+        function end(point, cancelled){
+          if (point.pointerId !== id) return;
+          gesture.abort();
+          if (!pointer) return;
+          pointer = null;
+          const filter = new AbortController();
+          const clear = () => filter.abort();
+          board.addEventListener("pointerdown", clear, {capture:true, once:true, signal:filter.signal});
+          board.addEventListener("click", click => {
+            if (click.detail || click.pointerType){
+              click.preventDefault();
+              click.stopImmediatePropagation();
+            }
+            clear();
+          }, {capture:true, once:true, signal:filter.signal});
+          const target = !cancelled && document.elementFromPoint(point.clientX, point.clientY)?.closest("[data-glossary-target]");
+          if (target && board.contains(target)) connect(from, Number(target.dataset.glossaryTarget));
+          else { selected = null; update(); }
+        }
+        window.addEventListener("pointermove", point => {
+          if (point.pointerId !== id || (!pointer && Math.hypot(point.clientX - event.clientX, point.clientY - event.clientY) < 7)) return;
+          selected = from;
+          pointer = point;
+          update();
+        }, opts);
+        window.addEventListener("pointerup", point => end(point, false), opts);
+        window.addEventListener("pointercancel", point => end(point, true), opts);
+        window.addEventListener("blur", () => end({pointerId:id}, true), opts);
+      }
+
+      round.pairs.forEach(([term], index) => {
+        const source = option(term, "glossary-source");
+        source.dataset.glossarySource = index;
+        source.addEventListener("click", () => {
+          selected = selected === index ? null : index;
+          update();
+        });
+        source.addEventListener("pointerdown", event => makeGesture(event, index));
+        sources.push(source);
+        left.append(source);
+      });
+      for (const index of shuffle(round.pairs)){
+        const target = option(round.pairs[index][1], "glossary-target");
+        target.dataset.glossaryTarget = index;
+        target.addEventListener("click", () => {
+          if (selected === null) feedback("Choisis d’abord un élément dans la colonne de gauche.");
+          else connect(selected, index);
+        });
+        destinations[index] = target;
+        right.append(target);
+      }
+      const observer = new ResizeObserver(draw);
+      observer.observe(board);
+      cleanupLevel = () => { observer.disconnect(); gesture?.abort(); };
+      verify.addEventListener("click", () => {
+        if (locked){
+          if (roundIndex === series.length - 1) summary();
+          else { cleanupLevel(); play(roundIndex + 1); }
+          return;
+        }
+        if (links.size !== round.pairs.length){
+          feedback("Associe chaque élément avant de vérifier. " + round.hint, "ko");
+          return;
+        }
+        wrong.clear();
+        for (const [from, to] of links){
+          if (from !== to) wrong.add(from);
+        }
+        update();
+        if (wrong.size){
+          mistakes++;
+          feedback("À revoir · " + [...wrong].map(index => round.pairs[index][0]).join(", ") + ". " + round.hint, "ko");
+          return;
+        }
+        locked = true;
+        selected = null;
+        update();
+        [...sources, ...destinations].forEach(button => { button.disabled = true; });
+        feedback("✓ Tous les liens sont corrects.", "ok");
+        verify.textContent = roundIndex === series.length - 1 ? "Voir le récapitulatif" : "Série suivante";
+      });
+      update();
+      if (roundIndex > 0) stage.querySelector(".mission").focus();
+    }
+    play(0);
   }
 };
 
