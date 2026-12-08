@@ -120,7 +120,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .brief-card{width:min(560px,94vw)}
 .brief-card .dlg-head{font-size:20px;font-weight:900}
 #brief-icon{font-size:54px}
-#brief-text{font-size:20px;font-weight:800;margin:14px 0 0;line-height:1.45}
+#brief-learn{font-size:15.5px;color:var(--muted);font-weight:700;margin:6px 0 0}
+#brief-text{font-size:20px;font-weight:600;margin:14px 0 0;line-height:1.5}
+#brief-meta{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;margin-top:16px}
 
 /* ---- niveau 4 : deux colonnes maison <-> ordinateur ---- */
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -234,6 +236,8 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
 .checklist li.ok{border-color:var(--green);background:#e2f6ea}
 .checklist .box{font-size:20px}
 .vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.glossary-option{display:flex;align-items:center;gap:10px;text-align:left}
+.g-ico{width:28px;flex:none;text-align:center;font-size:22px}
 .vcard{background:var(--chrome2);border:2px solid var(--line);border-radius:16px;padding:14px}
 .vcard b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;margin-bottom:4px}
 .vcard .vico{font-size:26px}
@@ -347,7 +351,9 @@ background:linear-gradient(160deg,#3a7bd5 0%,#2368d8 45%,#6a3fb5 100%);min-heigh
     <div class="dlg-head"><span id="brief-title"></span><span class="sp"></span></div>
     <div class="dlg-body" style="display:block;padding:22px;text-align:center">
       <div id="brief-icon"></div>
+      <p id="brief-learn"></p>
       <p id="brief-text"></p>
+      <p><span id="brief-meta"></span></p>
     </div>
     <div class="dlg-foot" style="justify-content:center">
       <button class="btn-w primary" id="brief-go" type="button" style="font-size:18px;padding:12px 26px">J'ai compris, c'est parti ! ➜</button>
@@ -445,26 +451,28 @@ function showLevel(n){
   $("#mission-bar").hidden = true;
   const L = LEVELS[n];
   currentLevel = n;
-  $("#lvl-title").textContent = "Exercice " + n + "/10 — " + L.icon + " " + L.title;
+  $("#lvl-title").textContent = "Exercice " + n + "/11 — " + L.icon + " " + L.title;
   $("#lvl-hint").textContent = L.hint;
   const st = $("#lvl-stage");
   st.hidden = false;
   st.innerHTML = "";
   const nr = $("#next-row"), nb = $("#next-level-btn");
   nr.style.display = "none";
-  nb.textContent = n < 10 ? "Exercice suivant ➜  (" + (n + 1) + "/10)" : "🏠 Retour au menu";
-  nb.onclick = () => { n < 10 ? showLevel(n + 1) : showHome(); };
+  nb.textContent = n < 11 ? "Exercice suivant ➜  (" + (n + 1) + "/10)" : "🏠 Retour au menu";
+  nb.onclick = () => { n < 11 ? showLevel(n + 1) : showHome(); };
   L.render(st, () => showLevel(n));
   renderScore();
   window.scrollTo(0, 0);
   const m = st.querySelector(".mission");
-  showBrief(L.icon, "Exercice " + n + "/10 — " + L.title, m ? m.textContent : (L.hint || ""));
+  showBrief(L.icon, "Exercice " + n + "/11 — " + L.title, m ? m.textContent : (L.hint || ""), "Ce que tu vas apprendre : " + L.desc, L.meta);
 }
 $("#back-btn").addEventListener("click", showHome);
-function showBrief(icon, title, text){
+function showBrief(icon, title, text, learn, meta){
   $("#brief-icon").textContent = icon;
   $("#brief-title").textContent = title;
+  $("#brief-learn").textContent = learn || "";
   $("#brief-text").textContent = text || "Bienvenue dans cet exercice !";
+  $("#brief-meta").textContent = meta || "";
   $("#brief-overlay").classList.add("on");
 }
 $("#brief-go").addEventListener("click", () => $("#brief-overlay").classList.remove("on"));
@@ -491,6 +499,7 @@ function renderHome(){
 /* ================= NIVEAU 1 : farde ou feuille ================= */
 LEVELS[1] = {
   icon: "📁", title: "Farde ou feuille ?", desc: "Farde = dossier · feuille = fichier (synonymes)",
+  meta: "⏱ ~5 min · Difficulté ●○○",
   hint: "Classe chaque icône : est-ce un DOSSIER (farde 📁) ou un FICHIER (feuille 📄) ?",
   render(stage){
     const items = [
@@ -500,7 +509,7 @@ LEVELS[1] = {
     ];
     let mistakes = 0, selected = null, dragged = null;
     stage.innerHTML = `
-      <div class="mission">🚩 Glisse chaque carte vers Fichiers ou Dossiers. Tu peux aussi cliquer sur une carte, puis sur sa catégorie.</div>
+      <div class="mission">Glisse chaque carte vers Fichiers ou Dossiers. Tu peux aussi cliquer sur une carte, puis sur sa catégorie.</div>
       <div class="cards" id="n1-cards"></div>
       <div class="recognition-zones">
         <button class="cat" data-cat="dossier" type="button">📁 Dossiers <span class="classified" aria-hidden="true"></span></button>
@@ -585,57 +594,85 @@ LEVELS[1] = {
 };
 
 /* ================= NIVEAU 2 : l'extension ================= */
-LEVELS[2] = {
-  icon: "🏷️", title: "L'extension, l'étiquette du fichier", desc: "nom . extension",
-  hint: "Un fichier s'appelle par exemple « photo_chien.jpg ». Clique sur la bonne partie du nom.",
+LEVELS[4] = {
+  icon: "📇", title: "L'extension, l'étiquette du fichier", desc: "nom . extension — comme prénom.famille",
+  meta: "⏱ ~10 min · Difficulté ●●○",
+  hint: "",
   render(stage){
     const qs = [
       {name:["photo_chien", ".", "jpg"], ask:"Clique sur l'EXTENSION de « photo_chien.jpg » (elle dit quel type de fichier c'est).", target:2},
       {name:["rapport", ".", "pdf"], ask:"Clique sur le NOM de « rapport.pdf » (la partie qu'on peut changer).", target:0},
       {name:["📁 Projet volcan"], ask:"Tu vois un dossier nommé « Projet volcan ». Quelle est son extension ?", target:-1, qcm:true}
     ];
-    let qi = 0, mistakes = 0, finished = false;
+    let phase = "intro", qi = 0, mistakes = 0, finished = false;
     stage.innerHTML = `
-      <div class="mission" id="n2-ask"></div>
-      <div class="fname" id="n2-name"></div>
-      <div class="legend" id="n2-legend"><span>🟦 nom du fichier</span><span>⚪ le point « . »</span><span>🟨 extension = type du fichier</span></div>
-      <div class="chips" id="n2-qcm" style="justify-content:center;display:none">
+      <div class="mission" id="n4-ask"></div>
+      <div id="n4-intro" style="text-align:center;max-width:640px;margin:0 auto"></div>
+      <div class="fname" id="n4-name" hidden></div>
+      <div class="legend" id="n4-legend" hidden><span>🟦 nom du fichier</span><span>⚪ le point « . »</span><span>🟨 extension = type du fichier</span></div>
+      <div class="chips" id="n4-qcm" style="justify-content:center;display:none">
         <button class="chip" data-v="0" type="button">.docx</button>
         <button class="chip" data-v="1" type="button">.jpg</button>
         <button class="chip" data-v="2" type="button">Il n’a pas d’extension</button>
       </div>
-      <div class="feedback" id="n2-fb" role="status"></div>`;
-    const ask = $("#n2-ask"), name = $("#n2-name"), fb = $("#n2-fb"), qcm = $("#n2-qcm");
+      <div class="chips" id="n4-intro-q" style="justify-content:center;display:none">
+        <button class="chip" data-v="0" type="button">Son prénom</button>
+        <button class="chip" data-v="1" type="button">Sa famille (ce que c’est)</button>
+        <button class="chip" data-v="2" type="button">Rien du tout</button>
+      </div>
+      <div class="feedback" id="n4-fb" role="status"></div>`;
+    const ask = $("#n4-ask"), intro = $("#n4-intro"), name = $("#n4-name"), fb = $("#n4-fb"), qcm = $("#n4-qcm"), introQ = $("#n4-intro-q");
+    intro.innerHTML = `
+      <p style="font-size:19px;font-weight:700">Dans la vraie vie, on écrit parfois <b>prénom.famille</b> :</p>
+      <div class="chips" style="justify-content:center">
+        <span class="chip">🐦 moineau.oiseau</span><span class="chip">🐄 vache.mammifère</span>
+        <span class="chip">🦟 moustique.insecte</span><span class="chip">🖍️ jaune.crayon</span>
+      </div>
+      <p style="font-size:17px">Le mot après le <b>point</b> dit <b>ce que c’est</b> : un oiseau, un mammifère, un insecte, un crayon…<br>
+      Sur l'ordinateur, c'est pareil : <b>photo_chien.jpg</b> → après le point, « jpg » dit que c'est une <b>image</b>. Cette partie s'appelle l'<b>extension</b> : c'est la carte d'identité du fichier !</p>
+      <p style="font-size:17px;font-weight:800">Dans « vache.mammifère », que dit « mammifère » ?</p>`;
+    ask.textContent = "Préambule : lis bien, puis réponds.";
+    introQ.style.display = "flex";
+    $$("#n4-intro-q .chip").forEach(c => c.addEventListener("click", () => {
+      const ok = Number(c.dataset.v) === 1;
+      if (!ok) { mistakes++; addError(); }
+      $$("#n4-intro-q .chip").forEach(x => x.classList.remove("good","bad"));
+      c.classList.add(ok ? "good" : "bad");
+      fb.className = "feedback " + (ok ? "ok" : "ko");
+      fb.textContent = ok ? "Exact ! « mammifère » dit ce que c’est : sa famille. L’extension fait pareil pour un fichier." : "Regarde bien : « mammifère » est après le point, comme une famille.";
+      if (ok) setTimeout(startQuiz, 600);
+    }));
+    function startQuiz(){
+      phase = "quiz";
+      intro.hidden = true; introQ.style.display = "none";
+      name.hidden = false; $("#n4-legend").hidden = false;
+      draw();
+    }
     function draw(){
       const q = qs[qi];
-      ask.textContent = "❓ " + q.ask;
+      ask.textContent = q.ask;
       name.innerHTML = "";
-      q.name.forEach((p, i) => {
-        const s = document.createElement(q.qcm ? "span" : "button");
-        s.textContent = p;
-        if (!q.qcm){
-          s.className = "part"; s.type = "button";
-          s.addEventListener("click", () => pick(i, s));
-        }
-        name.appendChild(s);
+      q.name.forEach((p2, i) => {
+        const el = document.createElement(q.qcm ? "span" : "button");
+        el.textContent = p2;
+        if (!q.qcm){ el.className = "part"; el.type = "button"; el.addEventListener("click", () => pick(i, el)); }
+        name.appendChild(el);
       });
       qcm.style.display = q.qcm ? "flex" : "none";
-      $("#n2-legend").hidden = q.qcm;
+      $("#n4-legend").hidden = q.qcm;
     }
     function done(){
       fb.className = "feedback ok";
       if (qi < qs.length - 1){
-        fb.textContent = qi === 0 ? "Exact ! Dans photo_chien.jpg, jpg indique le format de l’image."
-          : "Exact ! Dans rapport.pdf, rapport est le nom qui précède l’extension.";
-        qi++;
-        draw();
-        (name.querySelector("button") || qcm.querySelector("button")).focus();
+        fb.textContent = qi === 0 ? "Exact ! Dans photo_chien.jpg, « jpg » indique que c’est une image."
+          : "Exact ! Dans rapport.pdf, « rapport » est le nom, avant le point.";
+        qi++; draw();
       } else {
         finished = true;
         qcm.querySelectorAll("button").forEach(button => { button.disabled = true; });
-        setStars(2, mistakes === 0 ? 3 : mistakes <= 1 ? 2 : 1);
+        setStars(4, mistakes === 0 ? 3 : mistakes <= 1 ? 2 : 1);
         addScore(mistakes === 0 ? 10 : 5);
-        fb.textContent = "✓ Le dossier « Projet volcan » n’a pas d’extension. Il peut contenir « rapport.docx » et « cratère.jpg », qui ont chacun leur extension.";
+        fb.textContent = "✓ Le dossier « Projet volcan » n’a pas d’extension : seuls les fichiers en ont une. Il peut contenir « rapport.docx » et « cratère.jpg », qui ont chacun leur extension.";
       }
     }
     function pick(i, el){
@@ -648,25 +685,25 @@ LEVELS[2] = {
         setTimeout(() => el.classList.remove("no"), 400);
       }
     }
-    $$("#n2-qcm .chip").forEach(c => c.addEventListener("click", () => {
+    $$("#n4-qcm .chip").forEach(c => c.addEventListener("click", () => {
       if (finished) return;
       const ok = Number(c.dataset.v) === 2;
-      $$("#n2-qcm .chip").forEach(x => x.classList.remove("good","bad"));
+      $$("#n4-qcm .chip").forEach(x => x.classList.remove("good","bad"));
       c.classList.add(ok ? "good" : "bad");
       if (ok) done();
       else {
         mistakes++; addError();
         fb.className = "feedback ko";
-        fb.textContent = "Tu regardes un dossier. Ces extensions peuvent appartenir à des fichiers rangés dedans.";
+        fb.textContent = "Tu regardes un dossier 📁. Ce sont les fichiers à l’intérieur qui ont une extension.";
       }
     }));
-    draw();
   }
 };
 
 /* ================= NIVEAU 3 : tri des extensions (mode mystère) ================= */
-LEVELS[3] = {
-  icon: "🕵️", title: "Le grand tri des extensions", desc: "Classe les extensions, même sans icône !",
+LEVELS[5] = {
+  icon: "🕵️", title: "Quelle est cette extension ?", desc: "Classe les extensions, même sans icône !",
+  meta: "⏱ ~12 min · Difficulté ●●○",
   hint: "",
   render(stage){
     const cats = [
@@ -683,11 +720,13 @@ LEVELS[3] = {
     let sel = null, dragged = null, mistakes = 0, revealed = false;
     stage.innerHTML = `
       <div class="sort-guidance">
-        <div class="mission">🚩 Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
+        <div class="mission">Glisse une extension dans sa catégorie ou sélectionne-la, puis choisis sa catégorie.</div>
       </div>
       <div class="sort-wrap">
         <div>
-          <h3 style="margin-bottom:8px">Fichiers à classer</h3>
+          <h3 style="margin-bottom:8px">Fichiers à classer
+            <button class="btn sun" id="n3-reveal" type="button" style="visibility:hidden;font-size:14px;padding:6px 12px;min-height:0;vertical-align:middle">👀 Révéler les icônes</button>
+          </h3>
           <div class="file-bank" id="n3-bank"></div>
         </div>
         <div>
@@ -696,15 +735,14 @@ LEVELS[3] = {
         </div>
       </div>
       <div class="mystery">🕵️ MODE MYSTÈRE : les fichiers s'affichent avec ❓ « extension non reconnue ».
-      Les classer SANS voir les icônes rapporte le <b>score doublé (×2)</b> !
-      <button class="btn sun" id="n3-reveal" type="button" style="margin-left:10px;visibility:hidden">👀 Révéler les icônes</button></div>
+      Défi des plus forts : essaie de tout classer SANS révéler les icônes !</div>
       <div class="feedback" id="n3-fb" role="status"></div>
       <div class="err-toast" id="n3-error" role="alert"></div>
       <div class="modal" id="n3-confirm">
         <div class="dlg" style="width:min(480px,100%)">
           <div class="dlg-head"><span>👀 Révéler les icônes ?</span><span class="sp"></span></div>
           <div class="dlg-body" style="display:block;padding:16px">
-            <p style="margin:0;font-weight:700">En continuant SANS révéler, bien classer toutes les extensions rapporte le <b>double de points (×2)</b> !<br>Es-tu sûr de vouloir voir les icônes maintenant ?</p>
+            <p style="margin:0;font-weight:700">En continuant SANS révéler, tu relèves le défi des plus forts — et c'est très valorisant !<br>Es-tu sûr de vouloir voir les icônes maintenant ?</p>
           </div>
           <div class="dlg-foot">
             <button class="btn-w" id="n3-keep" type="button">Non, continuer sans révéler</button>
@@ -782,13 +820,13 @@ LEVELS[3] = {
       });
     }
     function finish(){
-      const bonus = !revealed && mistakes === 0;
-      if (bonus){ state.mysteryBonus = true; addScore(40); } else addScore(20);
-      setStars(3, mistakes === 0 ? 3 : mistakes <= 3 ? 2 : 1);
+      addScore(20);
+      setStars(5, mistakes === 0 ? 3 : mistakes <= 3 ? 2 : 1);
       fb.className = "feedback ok";
-      fb.innerHTML = bonus
-        ? `🤯 INCROYABLE ! Tu as tout classé SANS voir les icônes → <b>score ×2</b> (+40 ⭐) !<br>Les vraies extensions : .txt .docx .pdf .odt .csv = documents · .jpg .png .gif .svg = images · .mp3 .wav = audio · .mp4 .avi .mov = vidéo · .zip .exe = autres.`
-        : `🎉 Bien joué ! ${mistakes === 0 ? "Sans aucune erreur !" : mistakes + " erreur(s)."} ${revealed ? "(tu as utilisé les icônes, c'est très bien aussi !)" : ""}`;
+      const bilan = "Les vraies extensions : .txt .docx .pdf .odt .csv = documents · .jpg .png .gif .svg = images · .mp3 .wav = audio · .mp4 .avi .mov = vidéo · .zip .exe = autres.";
+      fb.innerHTML = mistakes === 0
+        ? `🏆 PERFECT ! Zéro erreur, même sans les icônes : tu es parmi les plus forts, bravo ! 🌟<br>${bilan}`
+        : `🎉 Bravo, terminé avec ${mistakes} erreur${mistakes > 1 ? "s" : ""} — c'est en se trompant qu'on devient plus fort ! 💪<br>${bilan}`;
     }
     reveal.addEventListener("click", () => { $("#n3-confirm").classList.add("on"); });
     $("#n3-keep").addEventListener("click", () => { $("#n3-confirm").classList.remove("on"); });
@@ -801,8 +839,9 @@ LEVELS[3] = {
 };
 
 /* ================= NIVEAU 4 : la maison de l'ordinateur ================= */
-LEVELS[4] = {
+LEVELS[2] = {
   icon: "🏠", title: "La maison de l'ordinateur", desc: "Glisse chaque objet de la maison sur son jumeau dans l'ordinateur",
+  meta: "⏱ ~8 min · Difficulté ●○○",
   hint: "Deux colonnes : à gauche la maison 🏠, à droite l'ordinateur 💻. Glisse chaque objet à gauche sur son jumeau à droite (ou clique sur l'objet, puis sur la cible).",
   render(stage){
     const pairs = [
@@ -815,7 +854,7 @@ LEVELS[4] = {
     const right = pairs.slice().sort(() => Math.random() - .5);
     let sel = null, placedCount = 0, mistakes = 0;
     stage.innerHTML = `
-      <div class="mission">🚩 Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
+      <div class="mission">Mission : glisse chaque objet de la colonne « Dans la maison 🏠 » sur son jumeau dans la colonne « Dans l'ordinateur 💻 ».</div>
       <div class="cols2">
         <div class="col"><h3>🏠 Dans la maison</h3><div class="col-items" id="n4-left"></div></div>
         <div class="col"><h3>💻 Dans l'ordinateur</h3><div class="col-items" id="n4-right"></div></div>
@@ -842,7 +881,7 @@ LEVELS[4] = {
       sel = null;
       draw();
       if (placedCount === pairs.length){
-        setStars(4, mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
+        setStars(2, mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
         addScore(mistakes === 0 ? 10 : 5);
         fb.className = "feedback ok";
         fb.textContent = "🎉 Maison = ordinateur · pièce = dossier 📁 · armoire = sous-dossier · tiroir = sous-sous-dossier · feuille = fichier 📄. Cette organisation s'appelle l'ARBORESCENCE (ça ressemble à un arbre 🌳).";
@@ -880,8 +919,9 @@ LEVELS[4] = {
 };
 
 /* ================= NIVEAU 5 : trouve la fourchette ================= */
-LEVELS[5] = {
+LEVELS[3] = {
   icon: "🍴", title: "Trouve la fourchette !", desc: "Navigue dans l'arborescence",
+  meta: "⏱ ~7 min · Difficulté ●○○",
   hint: "Quelqu'un entre dans la maison et cherche une fourchette. Clique sur les dossiers pour les ouvrir, le fil d'Ariane en haut montre où tu es.",
   render(stage){
     const tree = {name:"🏠 Maison", children:[
@@ -902,7 +942,7 @@ LEVELS[5] = {
     ]};
     let path = [tree.name], won = false;
     stage.innerHTML = `
-      <div class="mission">🚩 Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
+      <div class="mission">Mission : trouve la fourchette 🍴 en ouvrant les bons dossiers, comme dans une vraie maison (cuisine → meuble → tiroir).</div>
       <div class="crumbs" id="n5-crumbs"></div>
       <div class="tree" id="n5-tree"></div>
       <div class="feedback" id="n5-fb"></div>`;
@@ -918,7 +958,7 @@ LEVELS[5] = {
       const kids = document.createElement("div"); kids.className = "tkids"; kids.style.display = "none";
       b.addEventListener("click", () => {
         if (node.win){
-          won = true; setStars(5,3); addScore(10);
+          won = true; setStars(3,3); addScore(10);
           fb.className = "feedback ok";
           fb.textContent = "🍴 Trouvée ! Le chemin était : " + here.join(" › ") + ". Remarque le « .couvert » après le point dans « fourchette.couvert » : c'est l'EXTENSION, comme .jpg ou .mp3 ! Dans l'ordinateur, ce chemin s'appelle l'ADRESSE du fichier. Grâce aux dossiers de base, on trouve (presque) tout, tout seul !";
           return;
@@ -1055,6 +1095,24 @@ function bindSimDrop(button, node){
     button.classList.remove("drop-ok");
     dropOn(node);
   });
+}
+const BASE_FOLDERS = ["Bureau","Téléchargements","Documents","Images","Musique","Vidéos"];
+function isBaseFolder(node){
+  const p = parentOf(node);
+  return !!node && node.type === "folder" && p === SIM.pc && BASE_FOLDERS.includes(node.name);
+}
+function simNote(msg){
+  let t = $("#sim-note");
+  if (!t){
+    t = document.createElement("div");
+    t.id = "sim-note";
+    t.style.cssText = "position:absolute;bottom:64px;left:50%;transform:translateX(-50%);z-index:6;background:#0f766e;color:#fff;border-radius:12px;padding:10px 20px;font-weight:800;box-shadow:0 3px 0 #0b544e;display:none;max-width:80%;text-align:center";
+    $("#desktop").appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.style.display = "none"; }, 2600);
 }
 function dropOn(dest){
   const node = SIM.dragNode;
@@ -1230,6 +1288,7 @@ function showCtx(x, y, node){
       node.trashFrom = null;
       if (moveNode(node, from)){ SIM.sel = null; afterChange(); }
     });
+    else if (isBaseFolder(node)) add("🗑️ Supprimer (interdit ici)", () => simNote("🚫 Les dossiers de base (Bureau, Téléchargements, Documents, Images, Musique, Vidéos) ne se suppriment pas !"), true);
     else add("🗑️ Supprimer", () => { node.trashFrom = parentOf(node); moveNode(node, SIM.corbeille); afterChange(); }, true);
   }
   if (SIM.inTrash && SIM.corbeille.children.length){
@@ -1294,6 +1353,7 @@ $("#ribbon").addEventListener("click", e => {
   if (!n || !curFolder().children.includes(n)) return;
   if (b.dataset.act === "rename") renameNode(n);
   if (b.dataset.act === "delete"){
+    if (isBaseFolder(n)){ simNote("🚫 Les dossiers de base (Bureau, Téléchargements, Documents, Images, Musique, Vidéos) ne se suppriment pas !"); return; }
     if (SIM.inTrash){ n.trashFrom = null; moveNode(n, findIn(SIM.pc, "Bureau")); }
     else { n.trashFrom = parentOf(n); moveNode(n, SIM.corbeille); }
     SIM.sel = null; afterChange();
@@ -1326,14 +1386,14 @@ function startSim(level, setup, mission){
   $("#screen-level").style.display = "";
   $("#desktop").classList.add("on");
   $("#desktop").classList.toggle("with-files", level === 7);
-  $("#lvl-title").textContent = "Exercice " + level + "/10 — " + LEVELS[level].icon + " " + LEVELS[level].title;
+  $("#lvl-title").textContent = "Exercice " + level + "/11 — " + LEVELS[level].icon + " " + LEVELS[level].title;
   $("#next-row").style.display = "none";
   $("#lvl-hint").textContent = LEVELS[level].hint;
   $("#lvl-stage").hidden = true;
   openWin("win-explorer");
   renderDesktop();
   renderScore();
-  showBrief(LEVELS[level].icon, "Exercice " + level + "/10 — " + LEVELS[level].title, SIM.mission ? SIM.mission.text : LEVELS[level].hint);
+  showBrief(LEVELS[level].icon, "Exercice " + level + "/11 — " + LEVELS[level].title, SIM.mission ? SIM.mission.text : LEVELS[level].hint, "Ce que tu vas apprendre : " + LEVELS[level].desc, LEVELS[level].meta);
 }
 function simDone(level, stars, pts, msg){
   setStars(level, stars); addScore(pts);
@@ -1345,7 +1405,8 @@ function simDone(level, stars, pts, msg){
 "use strict";
 /* ================= NIVEAU 6 : les pièces de base (quiz clic) ================= */
 LEVELS[6] = {
-  icon: "🧭", title: "Les dossiers de base", desc: "Bureau, Téléchargements, Documents…",
+  icon: "🖥️", title: "Les dossiers de base", desc: "Bureau, Téléchargements, Documents…",
+  meta: "⏱ ~8 min · Difficulté ●○○",
   hint: "Dans la grille, double-clique sur le bon dossier. Tu peux aussi l’ouvrir depuis le volet de gauche ou le menu du clic droit.",
   render(stage){
     const qs = [
@@ -1379,7 +1440,8 @@ LEVELS[6] = {
 /* ================= NIVEAU 7 : range le bazar ================= */
 LEVELS[7] = {
   icon: "🧹", title: "Range le bazar !", desc: "Glisse les fichiers dans les bons dossiers",
-  hint: "Des fichiers traînent en vrac sur le Bureau 🖥️ (tu les vois en arrière-plan, et aussi en ouvrant le dossier Bureau) et dans Téléchargements ⬇️. Glisse chaque fichier sur le bon dossier — ou bien clique le fichier, puis clique le dossier.",
+  meta: "⏱ ~10 min · Difficulté ●●○",
+  hint: "Des fichiers traînent en vrac sur le Bureau 🖥️ et dans Téléchargements ⬇️. Glisse chaque fichier sur le bon dossier — ou clique le fichier, puis clique le dossier.",
   render(stage){
     const targets = {
       "photo_vacances.jpg": "Images", "image_meme.png": "Images",
@@ -1397,7 +1459,7 @@ LEVELS[7] = {
     }, { text: "", check(){} });
     function check(){
       const remaining = [...destinations].filter(([file, folder]) => parentOf(file) !== folder).length;
-      SIM.mission.text = `🚩 Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
+      SIM.mission.text = `Range les ${destinations.size} fichiers du Bureau et de Téléchargements. Encore ${remaining} à ranger.`;
       renderMissionBar();
       if (!remaining) simDone(7, 3, 15, "Bureau et Téléchargements sont propres ! Les fichiers sont rangés dans Documents, Images, Musique ou Vidéos.");
     }
@@ -1414,7 +1476,8 @@ LEVELS[7] = {
 
 /* ================= NIVEAU 8 : créer, renommer, supprimer, corbeille ================= */
 LEVELS[8] = {
-  icon: "🛠️", title: "Crée, renomme, supprime", desc: "Et la corbeille, comme la poubelle de la maison",
+  icon: "🛠️", title: "Créer, effacer, renommer", desc: "Et la corbeille, comme la poubelle de la maison",
+  meta: "⏱ ~15 min · Difficulté ●●○",
   hint: "Clique pour sélectionner et double-clique pour ouvrir un dossier dans la grille. Utilise le clic droit ou le ruban pour créer, renommer et supprimer.",
   render(stage){
     const devoir = F("nouveau","txt"), vieux = F("vieux-fichier","txt");
@@ -1435,9 +1498,9 @@ LEVELS[8] = {
       return [
         {label:"📁 Créer le dossier « Mes devoirs » dans Documents", ok: !!mesDev},
         {label:"📁 Créer le sous-dossier « Maths » dans « Mes devoirs »", ok: !!maths},
-        {label:"✏️ Renommer « nouveau.txt » en « devoirs.txt » (clic droit > Renommer)", ok: !!renamed},
+        {label:"✏️ Renommer « nouveau.txt » en « devoirs.txt »", ok: !!renamed},
         {label:"🗑️ Supprimer « vieux-fichier.txt » depuis le Bureau pour le placer dans la Corbeille", ok: inTrash || deleted},
-        {label:"🧨 Vider la Corbeille (clic droit dans la Corbeille)", ok: deleted && trashEmpty}
+        {label:"🧨 Vider la Corbeille", ok: deleted && trashEmpty}
       ];
     }
     function check(){
@@ -1446,7 +1509,7 @@ LEVELS[8] = {
       if (next === -1){
         simDone(8, 3, 20, "Tu sais créer, renommer, supprimer et utiliser la Corbeille. 🗑️");
       } else {
-        SIM.mission.text = "🚩 Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
+        SIM.mission.text = "Étape " + (next + 1) + "/" + s.length + " · " + s[next].label;
         renderMissionBar();
       }
     }
@@ -1456,12 +1519,40 @@ LEVELS[8] = {
 };
 
 /* ================= NIVEAU 9 : enregistrer sous ================= */
+
+/* ================= NIVEAU 9 : la corbeille ================= */
 LEVELS[9] = {
+  icon: "🗑️", title: "La corbeille", desc: "Restaure les fichiers utiles, garde le brouillon",
+  meta: "⏱ ~8 min · Difficulté ●○○",
+  meta: "⏱ ~8 min · Difficulté ●○○",
+  hint: "Trouve la corbeille 🗑️ (sur le bureau ou en bas du volet de gauche), ouvre-la, puis restaure les fichiers utiles. Laisse « brouillon.docx » dedans.",
+  render(stage){
+    startSim(9, () => {
+      const bureau = findIn(SIM.pc, "Bureau");
+      [["poemes","docx"],["liste-pere-noel","txt"],["Stromae-papaoutai","mp3"],["brouillon","docx"]].forEach(([n,e]) => {
+        const f = F(n, e); f.trashFrom = bureau; SIM.corbeille.children.push(f);
+      });
+    }, { text: "", check(){} });
+    function check(){
+      const trash = SIM.corbeille.children.map(c => c.name);
+      const restaures = ["poemes","liste-pere-noel","Stromae-papaoutai"].every(n => !trash.includes(n));
+      const brouillonReste = trash.includes("brouillon");
+      SIM.mission.text = "Ouvre la Corbeille 🗑️ et restaure : poèmes.docx, liste-pere-noel.txt, Stromae-papaoutai.mp3. Garde brouillon.docx dedans. Encore " + SIM.corbeille.children.length + " élément(s) dans la corbeille.";
+      renderMissionBar();
+      if (restaures && brouillonReste) simDone(9, 3, 15, "Bien joué ! La corbeille, c'est la poubelle de l'ordinateur : on restaure ce qui est utile, on laisse le reste.");
+    }
+    SIM.mission.check = check;
+    check();
+  }
+};
+
+LEVELS[10] = {
   icon: "💾", title: "Enregistrer sous…", desc: "Depuis le Bloc-notes, choisis le bon dossier",
+  meta: "⏱ ~12 min · Difficulté ●●○",
   hint: "Ouvre le Bloc-notes (barre des tâches 📝), écris un texte, puis Fichier ▾ > Enregistrer sous…",
   render(stage){
-    const first = "🚩 Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
-    const next = "🚩 Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
+    const first = "Écris un texte dans le Bloc-notes. Choisis « Enregistrer sous… », crée le dossier « Mes textes » dans Documents, puis enregistre « mon-texte.txt » dans ce dossier.";
+    const next = "Modifie le texte, puis utilise « Enregistrer » dans le menu Fichier pour mettre à jour le même fichier.";
     startSim(9, () => {
       $("#np-text").value = "";
       $("#np-saved-state").textContent = "";
@@ -1502,7 +1593,7 @@ LEVELS[9] = {
         if (completed) return;
         if (correctPath(savedNode) && changed){
           completed = true;
-          simDone(9, 3, 20, "Tu as choisi le nom et le dossier avec « Enregistrer sous… », puis mis à jour le fichier avec « Enregistrer ».");
+          simDone(10, 3, 20, "Tu as choisi le nom et le dossier avec « Enregistrer sous… », puis mis à jour le fichier avec « Enregistrer ».");
         } else {
           say(correctPath(savedNode) ? "❌ Ton texte est identique à la version enregistrée. " + next : first);
         }
@@ -1570,8 +1661,9 @@ $("#dlg-cancel").addEventListener("click", () => $("#modal-save").classList.remo
 $("#dlg-close").addEventListener("click", () => $("#modal-save").classList.remove("on"));
 
 /* ================= NIVEAU 10 : glossaire interactif ================= */
-LEVELS[10] = {
+LEVELS[11] = {
   icon: "🏆", title: "Défi vocabulaire", desc: "Relie les mots et les actions à leurs descriptions",
+  meta: "⏱ ~5 min · Difficulté ●○○",
   hint: "Trace un lien, ou choisis un élément dans chaque colonne. Tu peux refaire un lien pour le corriger.",
   render(stage){
     const series = [
@@ -1603,14 +1695,13 @@ LEVELS[10] = {
       cleanupLevel();
       cleanupLevel = null;
       const firstCompletion = !starsFor(10);
-      setStars(10, mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1);
+      setStars(11, mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1);
       if (firstCompletion) addScore(15);
       const total = Object.values(state.stars).reduce((a,b) => a+b, 0);
       stage.innerHTML = '<div class="mission center">🎉 Défi réussi ! Tu as terminé la Maison des dossiers.</div>' +
         '<div class="center"><div class="big-score">⭐ ' + state.score + '</div>' +
-        '<div class="stars stars-total" aria-label="' + total + ' étoiles sur trente">' + "★".repeat(total) +
-        '<span class="off">' + "★".repeat(30 - total) + '</span></div></div>' +
-        (state.mysteryBonus ? '<p class="center">Bonus du grand tri obtenu en mode mystère.</p>' : '') +
+        '<div class="stars stars-total" aria-label="' + total + ' étoiles sur 33">' + "★".repeat(total) +
+        '<span class="off">' + "★".repeat(33 - total) + '</span></div></div>' +
         '<h3>Ta carte vocabulaire</h3><div class="vocab"></div>';
       for (const [term, definition] of series.flatMap(round => round.pairs)){
         const card = document.createElement("div");
@@ -1640,10 +1731,19 @@ LEVELS[10] = {
       const status = stage.querySelector(".glossary-status"), verify = stage.querySelector(".glossary-check");
       const sources = [], destinations = [];
 
-      function option(label, className){
+      const GLOSS_ICONS = {"Fichier":"📄","Dossier":"📁","Extension":"🏷️","Arborescence":"🌳","Chemin":"🧭",
+        "Enregistrer":"💾","Enregistrer sous…":"💾","Renommer":"✏️","Déplacer":"📦","Restaurer":"♻️"};
+      function option(label, className, ico){
         const button = document.createElement("button");
         button.className = "glossary-option " + className;
-        button.textContent = label;
+        if (ico){
+          const ic = document.createElement("span");
+          ic.className = "g-ico"; ic.setAttribute("aria-hidden","true"); ic.textContent = ico;
+          const tx = document.createElement("span"); tx.textContent = label;
+          button.append(ic, tx);
+        } else {
+          button.textContent = label;
+        }
         button.type = "button";
         return button;
       }
@@ -1737,7 +1837,7 @@ LEVELS[10] = {
       }
 
       round.pairs.forEach(([term], index) => {
-        const source = option(term, "glossary-source");
+        const source = option(term, "glossary-source", GLOSS_ICONS[term]);
         source.dataset.glossarySource = index;
         source.addEventListener("click", () => {
           selected = selected === index ? null : index;
