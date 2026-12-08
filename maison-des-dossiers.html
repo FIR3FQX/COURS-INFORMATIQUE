@@ -61,7 +61,11 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .level-head h2{font-size:clamp(26px,4vw,36px)}
 .level-head .hint{display:block;margin:6px 0 0;color:var(--muted);font-size:16.5px;font-weight:600;max-width:78ch}
 .level-head h2{font-size:clamp(24px,4vw,34px)}
-.stage{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 #e0d9cb}
+.stage{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 #e0d9cb;display:flex;gap:20px;align-items:flex-start}
+.stage-main{flex:1;min-width:0}
+.stage-side{width:290px;flex:none;position:sticky;top:12px}
+.stage-side .mission{position:static;margin-bottom:0}
+@media(max-width:860px){.stage{flex-direction:column}.stage-side{position:static;width:auto}}
 .mission{position:sticky;top:10px;z-index:30;background:var(--accent);color:#fff;border-radius:14px;padding:13px 18px;font-weight:800;margin-bottom:18px;box-shadow:0 3px 0 #0b544e;font-size:18px}
 .feedback{border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700;display:none}
 .feedback.ok{display:block;background:#e2f6ea;color:#0d6b38}
@@ -117,7 +121,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .mystery{background:#eef3fb;border:2px solid var(--blue);border-radius:16px;padding:12px 16px;margin-top:16px;font-weight:700}
 .err-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:12px 20px;box-shadow:0 3px 0 rgba(0,0,0,.3);display:none;max-width:min(640px,92vw);text-align:center}
 .err-toast.on{display:block}
-.sim-side{position:absolute;right:8px;top:70px;width:250px;z-index:4;background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:60%;overflow:auto;box-shadow:0 10px 26px rgba(0,0,0,.28);color:#1e293b}
+#desktop.has-side #win-explorer{left:1.5%;width:73%;top:4%;height:84%}
+#desktop.has-side #win-notepad{left:4%;width:64%}
+.sim-side{position:absolute;right:1.5%;top:70px;width:min(272px,23%);z-index:4;background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:60%;overflow:auto;box-shadow:0 10px 26px rgba(0,0,0,.28);color:#1e293b}
 .sim-side h3{margin:0 0 10px;font-size:17px;font-weight:900}
 .sim-side ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .sim-side li{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:13.5px;line-height:1.35}
@@ -125,16 +131,16 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .sim-side li.ok{color:#15803d}
 .sim-side li.ok .box{background:#15803d;border-color:#15803d}
 
-.dlg.brief-card{width:min(640px,94vw);display:flex;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
-.brief-main{flex:1;padding:26px 28px;text-align:left;min-width:0}
+.dlg.brief-card{width:min(720px,94vw);display:flex;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
+.brief-main{flex:1;padding:30px 34px;text-align:left;min-width:0}
 .brief-eyebrow{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--brief-accent,#e8cc80)}
-.brief-title{font-size:29px;font-weight:900;letter-spacing:-.4px;margin:8px 0 10px;color:#fffdf2;line-height:1.1}
-#brief-text{font-size:17.5px;font-weight:600;line-height:1.5;color:#fffdf2;margin:0}
+.brief-title{font-size:33px;font-weight:900;letter-spacing:-.4px;margin:8px 0 10px;color:#fffdf2;line-height:1.1}
+#brief-text{font-size:18.5px;font-weight:600;line-height:1.5;color:#fffdf2;margin:0}
 .brief-actions{display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap}
 .brief-go{background:var(--brief-accent,#e8cc80);color:#263226;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16.5px;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
 .brief-go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 #brief-meta{font-size:13px;font-weight:800;color:var(--brief-accent,#e8cc80)}
-.brief-art{width:190px;flex:none;position:relative;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
+.brief-art{width:235px;flex:none;position:relative;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
 .brief-art::before{content:"";position:absolute;inset:0;opacity:.55;background:radial-gradient(circle, var(--brief-dots,#c0cdb0) 1px, transparent 1.4px) 2px 2px/15px 15px;-webkit-mask-image:radial-gradient(ellipse, black, transparent 76%);mask-image:radial-gradient(ellipse, black, transparent 76%)}
 .brief-art .b-ico{position:absolute;display:grid;place-items:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @media(max-width:560px){.brief-art{display:none}}
@@ -480,6 +486,14 @@ function showLevel(n){
   nb.textContent = n < 11 ? "Exercice suivant ➜  (" + (n + 1) + "/10)" : "🏠 Retour au menu";
   nb.onclick = () => { n < 11 ? showLevel(n + 1) : showHome(); };
   L.render(st, () => showLevel(n));
+  const m0 = st.querySelector(":scope > .mission");
+  if (m0){
+    const main = document.createElement("div"); main.className = "stage-main";
+    const side = document.createElement("aside"); side.className = "stage-side";
+    Array.from(st.childNodes).forEach(n => { if (n !== m0) main.appendChild(n); });
+    side.appendChild(m0);
+    st.appendChild(main); st.appendChild(side);
+  }
   renderScore();
   window.scrollTo(0, 0);
   const m = st.querySelector(".mission");
@@ -496,7 +510,7 @@ const BRIEF_ICONS = {
   1:["📁","📄","🗂️"], 2:["📁","🗄️","🏠"], 3:["📄","🗄️","🍴"], 4:["🏷️","📄","📇"], 5:["📄","🖼️","🎵"],
   6:["📁","🖥️","📂"], 7:["📁","📦","🧹"], 8:["📁","🛠️","✏️"], 9:["🗑️","📄","♻️"], 10:["📝","💾","📄"], 11:["📚","📁","🏆"]
 };
-const BRIEF_POS = [["18%","16%","-14deg","54px"],["50%","6%","10deg","46px"],["72%","38%","14deg","42px"]];
+const BRIEF_POS = [["16%","14%","-14deg","68px"],["48%","4%","10deg","58px"],["70%","40%","14deg","52px"]];
 function showBrief(n, icon, title, text, learn, meta){
   const theme = BRIEF_THEMES[n] || BRIEF_THEMES[1];
   const card = document.querySelector("#brief-overlay .brief-card");
@@ -962,8 +976,6 @@ LEVELS[2] = {
         return;
       }
       item.placed = true; placedCount++;
-      target.classList.add("good");
-      target.innerHTML = `<span class="tico">${item.left}</span><span class="tname">${item.lname}</span><span class="muted" style="font-size:13px">= ${target.dataset.rname} — ${target.dataset.rdesc}</span>`;
       info.innerHTML = `<b>${item.left} ${item.lname}</b> = <b>${target.dataset.rname}</b> (${target.dataset.rdesc})`;
       fb.className = "feedback ok";
       fb.textContent = `✅ ${item.left} ${item.lname} = ${target.dataset.rname} !`;
@@ -993,7 +1005,11 @@ LEVELS[2] = {
       right.forEach(t => {
         const d = document.createElement("div");
         d.className = "drop-target"; d.dataset.key = t.key; d.dataset.rname = t.rname; d.dataset.rdesc = t.rdesc;
-        if (!pairs.find(p => p.key === t.key).placed){
+        const placedItem = left.find(i => i.placed && i.key === t.key);
+        if (placedItem){
+          d.classList.add("good");
+          d.innerHTML = `<span class="tico">${t.right}</span><span class="tname">${placedItem.left} ${placedItem.lname}</span><span class="muted" style="font-size:13px">= ${t.rname} — ${t.rdesc}</span>`;
+        } else {
           d.innerHTML = `<span class="tico">${t.right}</span><span class="tname">${t.rname}</span><span class="muted" style="font-size:13px">${t.rdesc}</span>`;
         }
         d.addEventListener("click", () => { if (sel) place(sel, d); });
