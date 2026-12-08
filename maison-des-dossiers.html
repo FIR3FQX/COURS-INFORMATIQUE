@@ -125,16 +125,16 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px
 .sim-side li.ok{color:#15803d}
 .sim-side li.ok .box{background:#15803d;border-color:#15803d}
 
-.dlg.brief-card{width:min(640px,94vw);display:flex;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
-.brief-main{flex:1;padding:26px 28px;text-align:left;min-width:0}
+.dlg.brief-card{width:min(720px,94vw);display:flex;background:var(--brief-bg,#17483e);color:#fffdf2;border:0;border-radius:20px;overflow:hidden}
+.brief-main{flex:1;padding:30px 34px;text-align:left;min-width:0}
 .brief-eyebrow{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--brief-accent,#e8cc80)}
-.brief-title{font-size:29px;font-weight:900;letter-spacing:-.4px;margin:8px 0 10px;color:#fffdf2;line-height:1.1}
-#brief-text{font-size:17.5px;font-weight:600;line-height:1.5;color:#fffdf2;margin:0}
+.brief-title{font-size:33px;font-weight:900;letter-spacing:-.4px;margin:8px 0 10px;color:#fffdf2;line-height:1.1}
+#brief-text{font-size:18.5px;font-weight:600;line-height:1.5;color:#fffdf2;margin:0}
 .brief-actions{display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap}
 .brief-go{background:var(--brief-accent,#e8cc80);color:#263226;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16.5px;box-shadow:0 3px 0 rgba(0,0,0,.28);cursor:pointer}
 .brief-go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 #brief-meta{font-size:13px;font-weight:800;color:var(--brief-accent,#e8cc80)}
-.brief-art{width:190px;flex:none;position:relative;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
+.brief-art{width:235px;flex:none;position:relative;background:radial-gradient(ellipse at center, var(--brief-halo,#386b54) 0 42%, transparent 72%)}
 .brief-art::before{content:"";position:absolute;inset:0;opacity:.55;background:radial-gradient(circle, var(--brief-dots,#c0cdb0) 1px, transparent 1.4px) 2px 2px/15px 15px;-webkit-mask-image:radial-gradient(ellipse, black, transparent 76%);mask-image:radial-gradient(ellipse, black, transparent 76%)}
 .brief-art .b-ico{position:absolute;display:grid;place-items:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 @media(max-width:560px){.brief-art{display:none}}
@@ -496,7 +496,7 @@ const BRIEF_ICONS = {
   1:["📁","📄","🗂️"], 2:["📁","🗄️","🏠"], 3:["📄","🗄️","🍴"], 4:["🏷️","📄","📇"], 5:["📄","🖼️","🎵"],
   6:["📁","🖥️","📂"], 7:["📁","📦","🧹"], 8:["📁","🛠️","✏️"], 9:["🗑️","📄","♻️"], 10:["📝","💾","📄"], 11:["📚","📁","🏆"]
 };
-const BRIEF_POS = [["18%","16%","-14deg","54px"],["50%","6%","10deg","46px"],["72%","38%","14deg","42px"]];
+const BRIEF_POS = [["16%","14%","-14deg","68px"],["48%","4%","10deg","58px"],["70%","40%","14deg","52px"]];
 function showBrief(n, icon, title, text, learn, meta){
   const theme = BRIEF_THEMES[n] || BRIEF_THEMES[1];
   const card = document.querySelector("#brief-overlay .brief-card");
@@ -962,8 +962,6 @@ LEVELS[2] = {
         return;
       }
       item.placed = true; placedCount++;
-      target.classList.add("good");
-      target.innerHTML = `<span class="tico">${item.left}</span><span class="tname">${item.lname}</span><span class="muted" style="font-size:13px">= ${target.dataset.rname} — ${target.dataset.rdesc}</span>`;
       info.innerHTML = `<b>${item.left} ${item.lname}</b> = <b>${target.dataset.rname}</b> (${target.dataset.rdesc})`;
       fb.className = "feedback ok";
       fb.textContent = `✅ ${item.left} ${item.lname} = ${target.dataset.rname} !`;
@@ -993,7 +991,11 @@ LEVELS[2] = {
       right.forEach(t => {
         const d = document.createElement("div");
         d.className = "drop-target"; d.dataset.key = t.key; d.dataset.rname = t.rname; d.dataset.rdesc = t.rdesc;
-        if (!pairs.find(p => p.key === t.key).placed){
+        const placedItem = left.find(i => i.placed && i.key === t.key);
+        if (placedItem){
+          d.classList.add("good");
+          d.innerHTML = `<span class="tico">${t.right}</span><span class="tname">${placedItem.left} ${placedItem.lname}</span><span class="muted" style="font-size:13px">= ${t.rname} — ${t.rdesc}</span>`;
+        } else {
           d.innerHTML = `<span class="tico">${t.right}</span><span class="tname">${t.rname}</span><span class="muted" style="font-size:13px">${t.rdesc}</span>`;
         }
         d.addEventListener("click", () => { if (sel) place(sel, d); });
